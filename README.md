@@ -1,5 +1,4 @@
 # Automation of Data Acquisition and Metadata Collection in distributed infrastructure
-
 Modern research organizations generate large volumes of data through scientific instruments, computational workflows, and laboratory ecosystem e.g. laboratory notebooks. These data must be transferred reliably from the point of origin to the researchers, teams, and infrastructure services that need to analyse, process, share, and eventually publish them. In practice, this process often remains fragmented: data are copied manually, stored on instrument computers, transferred via external drives, or kept in local laboratory folders without consistent metadata, provenance, or access control.
 
  ![alt text](obrazek.png)
@@ -9,16 +8,14 @@ A central data management layer also enables more advanced workflows. Active dat
 
 The motivation for this system is therefore to replace manual and inconsistent data handling with an integrated information system for managing research datasets across their active lifecycle. The system connects scientific instruments, storage infrastructure, metadata management, access control, computational workflows, and later data publication into a coherent institutional process.
 
-Target users of a software solution
+## Target users of a software solution
 The primary users are core facility operators, laboratory managers, data stewards, and infrastructure administrators. The solution gives them operational control over active research data: acquisition from instruments, storage orchestration, access management, metadata capture, and preparation for later publication.
 Researchers and principal investigators benefit through more reliable access to measured data, clearer dataset context, and easier reuse or sharing.
 
 ## DAREG Ecosystem
-
 The DAREG Ecosystem is a data management platform for research datasets produced by scientific instruments. It supports the active phase of the data lifecycle: acquisition from instrument environments, dataset registration, metadata capture, storage orchestration, access management, sharing, and preparation for later processing, publication, or preservation. Its purpose is to replace manual and fragmented data handling with a structured workflow connecting laboratory instruments, institutional storage, computational environments, and repository services.
 
 ## Components
-
 **Onedata** – external component provided by e-INFRA CZ. Research data management and storage layer. Onedata provides the technical basis for storing, synchronizing, sharing, and accessing large and distributed research datasets produced by core facilities. In this role, it serves not only as a storage backend for local workflows, but also as a reusable layer for other institutional services, including integration scenarios (such as VUT Booking). More information: https://onedata.org
 
 **DAREG API** – the backend layer responsible for the data model, metadata templates, access control, dataset and experiment records, and integration with external services such as Onedata, instrument reservation systems, and electronic laboratory notebooks. Repository: https://github.com/sb-ncbr/dareg-api. 
