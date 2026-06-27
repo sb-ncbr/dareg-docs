@@ -29,3 +29,6 @@ DAREG Web – the browser-based graphical interface for researchers, facility st
 
 ## The architecture
  ![alt text](obrazek-3.png)
+
+# Funding
+ ![alt text](svg__en-eu-msmt-eosccz-1.svg)
