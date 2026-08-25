@@ -1,0 +1,10 @@
+{
+  "title": "How to & Getting started",
+  "defaultOpen": false,
+  "pages": [
+    "get-started",
+    "how-to-request-space",
+    "how-to-use-portal",
+    "how-to-use-client"
+  ]
+}
