@@ -1,7 +1,7 @@
 # Automation of Data Acquisition and Metadata Collection in distributed infrastructure
 Modern research organizations generate large volumes of data through scientific instruments, computational workflows, and laboratory ecosystem e.g. laboratory notebooks. These data must be transferred reliably from the point of origin to the researchers, teams, and infrastructure services that need to analyse, process, share, and eventually publish them. In practice, this process often remains fragmented: data are copied manually, stored on instrument computers, transferred via external drives, or kept in local laboratory folders without consistent metadata, provenance, or access control.
 
- ![alt text](obrazek.png)
+ ![alt text](/public/img/dareg/obrazek.png)
 
 This creates both operational and scientific risks. Research data are valuable institutional assets, not merely temporary files owned by individual users. They should therefore be stored in a managed organizational environment where they can be protected, described, shared, and connected to the context of their creation. Such an environment should capture technical metadata from instruments, link datasets to users, projects, facilities, and experiments, and preserve provenance information needed for traceability and later reuse.
 A central data management layer also enables more advanced workflows. Active datasets can be shared with collaborators, transferred to computational environments for analysis, and prepared for publication in domain-specific repositories once they have been curated and used, for example, as evidence supporting a scientific publication. At the same time, institutional storage must support lifecycle management: actively used data should remain accessible, published datasets may be removed from working storage, and unpublished datasets may require archiving or retention for a defined period.
@@ -21,14 +21,14 @@ The DAREG Ecosystem is a data management platform for research datasets produced
 **DAREG API** – the backend layer responsible for the data model, metadata templates, access control, dataset and experiment records, and integration with external services such as Onedata, instrument reservation systems, and electronic laboratory notebooks. Repository: https://github.com/sb-ncbr/dareg-api. 
 DAREG Web – the browser-based graphical interface for researchers, facility staff, and administrators. It allows users to register, browse, annotate, manage, and search datasets using facility-specific metadata structures. Recent development also introduced a reusable dynamic search component that supports structured, metadata-based filtering over evolving schemas, improving the findability of datasets in growing registries. Repository: https://github.com/sb-ncbr/dareg-ui. 
  
- ![alt text](obrazek-1.png)
+ ![alt text](/public/img/dareg/obrazek-1.png)
 
 **DAREG Lab Client** is the desktop component deployed close to laboratory instruments. It supports automated acquisition of data from instrument computers, synchronization of measured data into Onedata, and automatic registration of corresponding dataset and experiment records in DAREG. The client reduces manual copying, manual upload, and ad hoc folder handling. It also improves traceability by linking data transfer to dataset metadata and by supporting integrity checks during synchronization. Repository: https://github.com/sb-ncbr/dareg-lab.
 
- ![alt text](obrazek-2.png)
+ ![alt text](/public/img/dareg/obrazek-2.png)
 
 ## The architecture
- ![alt text](obrazek-3.png)
+ ![alt text](/public/img/dareg/obrazek-3.png)
 
 # Funding
  ![alt text](svg__en-eu-msmt-eosccz-1.svg)
