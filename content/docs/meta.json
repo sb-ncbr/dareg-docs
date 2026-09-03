@@ -1,8 +1,9 @@
 {
-  "title": "e-INFRA CZ Onedata documentation",
+  "title": "DAREG documentation",
   "pages": [
     "overview",
     "use-cases",
+    "for-developers",
     "how-to",
     "q-n-a",
     "troubleshooting"

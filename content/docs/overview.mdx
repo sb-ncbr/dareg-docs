@@ -2,82 +2,49 @@
 title: "Overview"
 ---
 
+# What is DAREG?
 
-## About DAREG
-Modern research organizations generate large volumes of data through scientific instruments, computational workflows, and laboratory ecosystem e.g. laboratory notebooks. These data must be transferred reliably from the point of origin to the researchers, teams, and infrastructure services that need to analyse, process, share, and eventually publish them. In practice, this process often remains fragmented: data are copied manually, stored on instrument computers, transferred via external drives, or kept in local laboratory folders without consistent metadata, provenance, or access control.
+**DAREG (DAtaset REGistry)** is a lightweight research data management platform that helps researchers **organize, describe, find, and share scientific datasets**. Developed at Masaryk University for research environments including CEITEC and the National Centre for Biomolecular Research (NCBR), it connects experimental data with the metadata needed to understand its origin, content, and scientific context.
 
-![Onedata logo](/img/dareg/obrazek-3.png)
+![DAREG logo](/img/dareg/DAREG-logo.png)
 
-This creates both operational and scientific risks. Research data are valuable institutional assets, not merely temporary files owned by individual users. They should therefore be stored in a managed organizational environment where they can be protected, described, shared, and connected to the context of their creation. Such an environment should capture technical metadata from instruments, link datasets to users, projects, facilities, and experiments, and preserve provenance information needed for traceability and later reuse.
-A central data management layer also enables more advanced workflows. Active datasets can be shared with collaborators, transferred to computational environments for analysis, and prepared for publication in domain-specific repositories once they have been curated and used, for example, as evidence supporting a scientific publication. At the same time, institutional storage must support lifecycle management: actively used data should remain accessible, published datasets may be removed from working storage, and unpublished datasets may require archiving or retention for a defined period.
+DAREG provides a central registry and a web interface for managing datasets stored in **Onedata**, a distributed data storage platform. It supports research workflows aligned with the **FAIR principles**: making data findable, accessible, interoperable, and reusable.
 
-The motivation for this system is therefore to replace manual and inconsistent data handling with an integrated information system for managing research datasets across their active lifecycle. The system connects scientific instruments, storage infrastructure, metadata management, access control, computational workflows, and later data publication into a coherent institutional process.
+## How does DAREG work?
 
-**Onedata** is a global data management platform that lets you store, share, and access research data across distributed storage systems — regardless of where the physical storage is located. It presents data from multiple storage providers as a single, unified file system, making it easy to work with large datasets across institutions and borders.
+DAREG organizes research data into **datasets** and **collections**. A dataset contains files associated with a measurement, experiment, or other research activity. Collections group related datasets and provide a common metadata template, helping teams describe their data consistently.
 
-> **In simple terms:** Think of Onedata as a smart cloud storage system designed specifically for research — one that connects storage from multiple locations and lets you access it all from one place.
+The ecosystem consists of three main components:
 
-### When to Use Onedata & Its Advantages
+- **DAREG Web** — a browser interface for creating and managing dataset records, entering metadata, searching collections, and managing access.
+- **DAREG API and registry** — the central service that maintains metadata, manages permissions, and connects DAREG with storage and other services.
+- **DAREG Lab Client** — a desktop application that transfers files from laboratory workstations to Onedata and registers the associated dataset information.
 
-#### When is Onedata a Good Fit?
+Teams can define **metadata templates** tailored to their instruments and data types. These templates generate forms with required fields and validation rules, helping users provide consistent descriptions without manually editing metadata files.
 
-Onedata is well-suited for:
+## Key advantages
 
-- **Storing and sharing large research datasets** that exceed the capacity of typical cloud storage (e.g., Google Drive, Dropbox)
-- **Collaborating with colleagues** across different institutions or countries
-- **Archiving research outputs** that need to be accessible long-term
-- **Processing data on HPC (High-Performance Computing) clusters** — Onedata can be mounted directly as a file system
-- **Publishing datasets** so others can access or cite your research data
+- **Less manual work.** Automated data transfer and registration reduce repetitive copying and help connect laboratory data with its registry record.
+- **Easier data discovery.** Searchable metadata and organized collections help researchers locate datasets and understand what they contain.
+- **Consistent, adaptable descriptions.** Configurable templates accommodate different research disciplines while maintaining shared standards within a collection.
+- **Controlled access and sharing.** Permissions determine who can view or manage datasets, with responsibilities assigned to users, collection managers, laboratory managers, and system administrators.
+- **Support for publication and reuse.** Datasets can be shared through public links and assigned digital object identifiers (DOIs), making them easier to reference in publications.
+- **Preserved research context.** Keeping descriptive metadata connected to stored files helps researchers interpret previous measurements and supports reproducibility.
 
-#### Key Advantages
+## Who is DAREG for?
 
-| Feature | Benefit |
-|---|---|
-| **Unified access** | Access all your data from one place, no matter where it's physically stored |
-| **High capacity** | Designed for large-scale scientific datasets |
-| **Flexible sharing** | Share data with specific users, groups, or make it publicly accessible |
-| **Data locality transparency** | See which storage provider holds your data |
-| **Multiple access methods** | Web portal, desktop sync, command-line, REST API, FUSE mount |
-| **Security & access control** | Fine-grained permissions for files and folders |
-| **Integration with HPC** | Can be used directly with computing resources |
+DAREG is designed for **researchers and organizations that generate scientific data**, particularly shared laboratories with multiple instruments, users, and workflows.
 
-#### Not sure whether to use Onedata or S3? Here is a quick comparison.
+- **Researchers and students** use it to organize, describe, and retrieve data from their experiments.
+- **Core facility staff and laboratory managers** use it to manage collections, maintain metadata templates, and help users locate measurements.
+- **Research group leaders** benefit from an overview of datasets produced within their group.
+- **Data stewards** use the registry to support metadata quality, data organization, and publication reviews.
+- **Research institutions** can use it to establish consistent data management practices across facilities.
 
-Differences between the two:
-|  | Onedata | S3 Storage |
-|---|---|---|
-| **Purpose** | Data management platform across a storage federation | Raw data storage |
-| **Storage type** | Multiple backends with a unifying layer over them | Object storage |
-| **Access methods** | POSIX FS, S3 API, REST API, CDMI API | S3 API only |
-| **Data location** | Same data can live in multiple locations | Single data storage cluster |
-| **Other features** | Permissions, groups, roles, replication, inter-site transfer | Tenant/bucket/object model, reliability |
+DAREG accommodates diverse data types, including microscopy images, molecular dynamics simulations, and plant phenotyping measurements. Its configurable metadata model supports both routine laboratory workflows and occasional dataset sharing, such as making supporting data available alongside a publication.
 
-When to use:
-|Onedata |
-|---|
-|Unified interface across multiple storages.|
-|Multiple access methods.|
-|Integration of already existing storage.|
-|Distributed / shared datasets, operations on data from different locations.|
+### e-INFRA CZ DAREG - Service guarantees
 
-|S3 Storage|
-|---|
-|Backup, archiving.|
-|Fast access, big data.|
-|No need for automatic migration, replication, sharing.|
-|S3 API access is sufficient.|
----
-*Official documentation at [Onedata docs].*
-
-[Onedata docs]: https://onedata.org/#/home/documentation
-
-
-### Service guarantees
-
-Onedata is a data management platform, not a storage. Therefore the system has limited guarantees when it comes to data loss and consistency.
+DAREG and Onedata are a data management platform, not a storage. Therefore the system guarantees depends on chosen storage. 
 
 The overall policy is based on [Terms and Conditions of CESNET Data Storage Services](https://docs.du.cesnet.cz/en/docs/introduction/terms-of-usage).
-
-e-INFRA CZ Onedata puts priority on keeping the service operational. We do regular backups of runtime data of all components and are able to restore the system
-to the last functional state in case of emergency. The frequency of the backup aims to minimize potential problems with restoring.
-However, some inconsistencies in user data might still occur. See also the [Data availability details section](/docs/troubleshooting/data-availability-details).
