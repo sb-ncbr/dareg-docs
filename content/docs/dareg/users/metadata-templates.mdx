@@ -1,0 +1,74 @@
+---
+title: Metadata templates
+description: Define the metadata fields for your instruments and collections with JSON Schema templates.
+---
+
+A **template** defines which metadata fields a dataset has: their types, which are required, and which values are allowed. DAREG generates the input form from it. Templates are usually maintained by **facility managers and data stewards**, one per instrument type or experimental method.
+
+## How templates work
+
+A template has:
+
+- **Name** and **version**. The combination is unique, so you can publish an improved version without breaking existing datasets.
+- **Description**.
+- **Schema**: a [JSON Schema](https://json-schema.org) (draft-07) document describing the fields.
+- **UI schema** (optional): a [JSON Forms](https://jsonforms.io) UI schema controlling the layout of the form: groups, order, multi-line text.
+
+Each **collection** has a **default template**, used for new datasets in that collection, including those created automatically by the Lab Client.
+
+## Create a template
+
+1. Go to **Templates** and create a new template.
+2. Enter a name, version and description.
+3. Write the JSON Schema. The live preview shows the generated form.
+4. Optionally add a UI schema to arrange the fields.
+5. Save, and set the template as default in the collection's settings.
+
+## Example
+
+A template for a light-microscopy session:
+
+```json title="schema"
+{
+  "type": "object",
+  "required": ["sample_id", "objective"],
+  "properties": {
+    "sample_id": { "type": "string", "title": "Sample ID" },
+    "organism": {
+      "type": "string",
+      "title": "Organism",
+      "enum": ["Arabidopsis thaliana", "Hordeum vulgare", "Homo sapiens", "Other"]
+    },
+    "objective": { "type": "string", "title": "Objective", "enum": ["10x", "20x", "40x", "63x oil"] },
+    "temperature_c": { "type": "number", "title": "Temperature [°C]", "minimum": -200, "maximum": 100 },
+    "acquired_on": { "type": "string", "format": "date", "title": "Acquisition date" },
+    "notes": { "type": "string", "title": "Notes" }
+  }
+}
+```
+
+```json title="UI schema"
+{
+  "type": "VerticalLayout",
+  "elements": [
+    { "type": "HorizontalLayout", "elements": [
+      { "type": "Control", "scope": "#/properties/sample_id" },
+      { "type": "Control", "scope": "#/properties/organism" }
+    ]},
+    { "type": "HorizontalLayout", "elements": [
+      { "type": "Control", "scope": "#/properties/objective" },
+      { "type": "Control", "scope": "#/properties/temperature_c" },
+      { "type": "Control", "scope": "#/properties/acquired_on" }
+    ]},
+    { "type": "Control", "scope": "#/properties/notes", "options": { "multi": true } }
+  ]
+}
+```
+
+## Tips for good templates
+
+- **Keep it short.** Ask for what is needed to find and interpret the data. Five required fields that everybody fills in beat thirty optional ones nobody does.
+- **Prefer controlled values** (`enum`) over free text where possible. They make search reliable.
+- **Use units in titles** (`Temperature [°C]`) or separate unit fields.
+- **Reuse community standards** where they exist, such as REMBI for bioimaging or the field names of your target repository.
+- **Version, do not overwrite.** Create a new version when fields change, so older datasets stay valid against the version they were created with.

@@ -1,0 +1,46 @@
+---
+title: Architecture
+description: Onezone, Oneprovider and storage backends, and how clients access data in Onedata.
+---
+
+```mermaid
+flowchart TB
+    subgraph CL["Clients"]
+        WEB["Web portal"]
+        OC["Oneclient<br/>POSIX mount"]
+        API["REST / CDMI API<br/>scripts, apps"]
+        APPS["Applications built on Onedata<br/>e.g. DAREG"]
+    end
+    OZ["Onezone<br/>onedata.e-infra.cz<br/>identity, spaces, tokens, federation"]
+    subgraph P1["Oneprovider A"]
+        OP1["Oneprovider"] --- S1[("Storage<br/>POSIX / S3 / Ceph")]
+    end
+    subgraph P2["Oneprovider B"]
+        OP2["Oneprovider"] --- S2[("Storage")]
+    end
+    WEB --> OZ
+    CL -->|"data access"| OP1
+    CL -->|"data access"| OP2
+    OZ --- OP1
+    OZ --- OP2
+    OP1 <-->|"metadata sync,<br/>block transfers"| OP2
+```
+
+| Component | Role |
+|---|---|
+| **Onezone** | Central service of the federation: user accounts and login (e-INFRA CZ AAI), groups, spaces, tokens, and the registry of providers. The e-INFRA CZ Onezone is [onedata.e-infra.cz](https://onedata.e-infra.cz). |
+| **Oneprovider** | Serves data from one or more storage backends at a site. A space is **supported** by one or more providers, each contributing storage capacity. |
+| **Onepanel** | Administration interface of a Onezone or Oneprovider cluster: deployment, storage configuration, space support. |
+| **Storage backend** | The physical storage behind a provider: POSIX file system, NFS, S3, Ceph RADOS, HTTP(S), XRootD. |
+| **Oneclient** | FUSE client mounting spaces as a local directory on Linux. It can read and write the storage directly when it is reachable, for highest throughput. |
+
+## Key concepts
+
+- **Space**: a logical container of data with members (users, groups) and privileges. A space is what you request from e-INFRA CZ, or what an application like DAREG manages for a collection.
+- **Support**: storage a provider dedicates to a space. Multi-provider spaces keep a single namespace; file blocks are replicated or transferred on demand.
+- **Replication and transfers**: data can be replicated to a provider close to compute, and evicted when no longer needed. See [Where are my data stored?](/docs/onedata/users/where-is-my-data).
+- **Shares**: read-only public views of a file or folder, reachable by link without an account.
+- **Datasets and archives**: Onedata can mark folders as datasets and create archives (snapshots) of them, for example to freeze a dataset before publication.
+- **Tokens**: bearer credentials for API, Oneclient and service access, restricted by caveats. See [Tokens](/docs/onedata/admin/tokens).
+
+Full documentation: [onedata.org/docs](https://onedata.org/docs/25/).

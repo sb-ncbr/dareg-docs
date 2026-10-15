@@ -1,0 +1,76 @@
+---
+title: Configuration
+description: Environment variables, authentication, Onedata connection and DOI settings for DAREG.
+---
+
+## API environment variables
+
+Set these in `.env` (Docker Compose) or in a Kubernetes `Secret`.
+
+| Variable | Description |
+|---|---|
+| `DJANGO_SECRET_KEY` | Long random secret. Generate with `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
+| `DJANGO_DEBUG` | `false` in production |
+| `DJANGO_ALLOWED_HOSTS` | Space-separated API hostnames |
+| `DJANGO_ALLOWED_ORIGINS` | Space-separated origins of the web UI; used for both CORS and CSRF |
+| `PRODUCTION` | `true` serves the app with Gunicorn; `false` runs the Django development server |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | PostgreSQL connection |
+| `OIDC_AUTHORIZATION_ENDPOINT`, `OIDC_TOKEN_ENDPOINT`, `OIDC_USER_ENDPOINT`, `OIDC_JWKS_ENDPOINT` | Endpoints of your OIDC provider |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Confidential client registered for the API |
+| `OIDC_LOGOUT_REDIRECT_URL` | End-session URL of the provider |
+| `OIDC_ALLOWED_EDUPERSON_ENTITLEMENT` | Intended to restrict login to an entitlement; `None` allows everyone. Verify the behaviour in your version before relying on it for access control. |
+| `JOB_ENGINE_SUBMIT_LIMIT`, `JOB_ENGINE_POLL_LIMIT`, `JOB_LOOP_INTERVAL` | Workflow job engine tuning (jobs per cycle, cycle length in seconds) |
+| `DATACITE_API_URL`, `DATACITE_API_USERNAME`, `DATACITE_API_PASSWORD` | DOI registration. Defaults to the DataCite **test** API |
+| `FRONTEND_URL` | Public web UI URL, used for landing-page links in DOI metadata |
+| `APP_VERSION`, `APP_VERSION_DATE`, `APP_ENV` | Informational, returned by the API |
+
+## Web environment variables
+
+| Variable | When | Description |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | build | API base URL baked into the build |
+| `PORT` | run | Listen port (the image defaults to 5000) |
+| `AUTH_SECRET` | run | **Required.** Random secret for session encryption |
+| `AUTH_TRUST_HOST` | run | `true` behind a reverse proxy or ingress |
+| `NEXTAUTH_URL` | run | Public URL of the web UI |
+| `APP_BASE_URL` | run | Public URL of the web UI |
+| `APP_BASE_API_URL` | run | API URL used by the browser, for example `https://dareg.example.org/api/v1/` |
+| `APP_BASE_ONEZONE_URL`, `APP_BASE_ONEZONE_PRETTY_URL` | run | Onezone URL for links to data in Onedata |
+| `NEXT_PUBLIC_AUTH_OIDC_ISSUER` | run | OIDC issuer URL |
+| `NEXT_PUBLIC_AUTH_OIDC_CLIENT_ID` | run | Public OIDC client (PKCE, no secret) |
+| `NEXT_PUBLIC_APP_OIDC_SCOPE` | run | Scopes, at least `openid profile email` |
+| `NEXT_PUBLIC_APP_OIDC_METADATA_*` | run | Optional explicit endpoints (`ISSUER`, `AUTHORIZATION_ENDPOINT`, `TOKEN_ENDPOINT`, `USERINFO_ENDPOINT`, `JWKS_URI`, `END_SESSION_ENDPOINT`) when discovery is not used |
+
+## Authentication
+
+- **Users**: the web UI performs the OIDC login and sends the access token to the API, which validates it against the provider's userinfo endpoint. Users are created on first login and identified by the `sub` claim. The API requests the scopes `openid email profile eduperson_entitlement`.
+- **Instruments and scripts**: use **API tokens** (`Authorization: Token <token>`), created per user in Django admin. See [Instruments and Lab Client](/docs/dareg/admin/instruments).
+- **Identity provider**: any standards-compliant OIDC provider can be used. Register redirect URIs for the web UI's public URL. For e-INFRA CZ AAI, request the client registration through e-INFRA CZ.
+
+## Connect Onedata
+
+DAREG manages data in Onedata on behalf of its users. The connection is configured **per facility and per collection** in the Django admin, not in environment variables.
+
+| Where | Field | Value |
+|---|---|---|
+| Facility | Onedata provider URL | REST endpoint of the Oneprovider supporting the facility's spaces, ending with `/api/v3/oneprovider` |
+| Facility | Onedata token | Access token of a Onedata account with rights to the facility's spaces. Use a dedicated service account, not a personal account. |
+| Collection (project) | Onedata space ID | ID of the space where the collection's datasets are stored |
+
+When a dataset is created, DAREG creates a folder in the space root, a Onedata **share** for it and a Onedata **dataset**. Experiments become subfolders of the dataset folder. For uploads, the API issues **temporary tokens** for the Lab Client, restricted to the dataset folder and valid for 5 hours.
+
+How to get a space, a token and the space ID: see [Onedata for administrators](/docs/onedata/admin/ingestion-setup) and [Tokens](/docs/onedata/admin/tokens).
+
+<Callout type="warn" title="Onezone instance">
+The upload-token endpoint of the current version targets the e-INFRA CZ Onezone (`onedata.e-infra.cz`). Using another Onezone requires a code change in the API.
+</Callout>
+
+## Facilities, collections and permissions
+
+1. In Django admin, create a **Facility** (name, abbreviation, contact, web, logo) with its Onedata settings.
+2. Assign facility managers by adding users to the facility's permission groups. Every facility, collection, dataset and experiment has three groups: owner, editor and viewer.
+3. Managers create **collections** in the web UI, set their Onedata space and default template, and share them with users.
+
+## DOI registration
+
+Set the DataCite variables and switch `DATACITE_API_URL` from the test API to `https://api.datacite.org/dois` once you have a production DataCite repository account. Set `FRONTEND_URL` so DOIs resolve to the dataset page.

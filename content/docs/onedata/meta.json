@@ -1,0 +1,14 @@
+{
+  "title": "Onedata",
+  "description": "e-INFRA CZ distributed data management service",
+  "icon": "Database",
+  "root": true,
+  "pages": [
+    "index",
+    "architecture",
+    "use-cases",
+    "users",
+    "admin",
+    "troubleshooting"
+  ]
+}

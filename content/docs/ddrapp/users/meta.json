@@ -1,0 +1,9 @@
+{
+  "title": "For users",
+  "defaultOpen": true,
+  "pages": [
+    "getting-started",
+    "measurements",
+    "explorer-and-publishing"
+  ]
+}

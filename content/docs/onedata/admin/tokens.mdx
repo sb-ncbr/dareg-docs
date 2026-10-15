@@ -1,0 +1,66 @@
+---
+title: Tokens for instruments and services
+description: Create Onedata access tokens restricted by caveats for unattended instrument PCs, scripts and services.
+---
+
+Onedata access tokens are bearer credentials: whoever holds the token can act with the rights of the user who created it, **limited by the token's caveats**. Instruments and scripts should therefore always use dedicated, restricted tokens.
+
+## Named and temporary tokens
+
+| | Named tokens | Temporary tokens |
+|---|---|---|
+| Created | In the web UI (**Tokens** menu) or `POST /api/v3/onezone/user/tokens/named` | Only via API, `POST /api/v3/onezone/user/tokens/temporary` |
+| Listed / revocable individually | Yes | No (all temporary tokens can be revoked at once) |
+| Use for | Long-lived credentials of instruments and services | Short-lived, per-job credentials issued by a service, as DAREG does for each experiment |
+
+## Caveats
+
+Caveats restrict where, when and how a token can be used. Combine several for defence in depth.
+
+| Caveat | Restricts to | Example use |
+|---|---|---|
+| `time` | Validity until a timestamp | Every token: rotate at least yearly |
+| `data.path` | Listed paths (and everything below them) | An instrument writes only to `raw/<instrument>/` |
+| `data.objectid` | Listed file or directory IDs | Same as above, by ID |
+| `data.readonly` | Read-only data access | Analysis pipelines, viewers |
+| `interface` | `rest`, `oneclient` or `graphsync` | A REST-only uploader cannot be used to mount |
+| `ip` | IP addresses or ranges | The instrument PC's address |
+| `asn`, `geo.country`, `geo.region` | Network or location of the client | Institutional networks, country |
+| `service` | Specific Oneprovider(s) or Onezone | Only the provider of your site |
+| `consumer` | Specific users or services presenting the token | Tokens passed between services |
+| `api` | Allowed API operations | Fine-grained service tokens |
+
+## Example: token for an instrument uploader
+
+In the web UI, create a named access token and add caveats: time, path, interface and IP. With the API:
+
+```bash
+SPACE_ID=<space-id>
+PATH_B64=$(printf '/%s/raw/microscope-01' "$SPACE_ID" | base64 -w0)
+VALID_UNTIL=$(date -d '+1 year' +%s)
+
+curl -s -X POST https://onedata.e-infra.cz/api/v3/onezone/user/tokens/named \
+  -H "X-Auth-Token: $ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d @- <<EOF
+{
+  "name": "microscope-01-uploader",
+  "type": { "accessToken": {} },
+  "caveats": [
+    { "type": "time", "validUntil": $VALID_UNTIL },
+    { "type": "data.path", "whitelist": ["$PATH_B64"] },
+    { "type": "interface", "interface": "rest" },
+    { "type": "ip", "whitelist": ["192.0.2.15/32"] }
+  ]
+}
+EOF
+```
+
+`data.path` entries are **base64-encoded** absolute paths that start with the **space ID**, not the space name.
+
+## Good practice
+
+- **One token per instrument or service**, named after it, so it can be revoked on its own.
+- Create instrument tokens from an account that will outlive individual lab members, for example the lab's data manager or a dedicated institutional account. A token stops working when its creator loses access to the space.
+- Store tokens in files readable only by the ingestion account, never in scripts committed to Git.
+- Record each token's owner, purpose and expiry date; renew before it expires.
+- Revoke tokens of decommissioned or compromised PCs immediately.

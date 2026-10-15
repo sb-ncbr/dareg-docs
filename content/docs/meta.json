@@ -1,11 +1,9 @@
 {
-  "title": "DAREG documentation",
+  "title": "Data ingestion automation",
   "pages": [
     "overview",
-    "use-cases",
-    "how-to",
-    "for-administrators",
-    "q-n-a",
-    "troubleshooting"
+    "dareg",
+    "ddrapp",
+    "onedata"
   ]
 }

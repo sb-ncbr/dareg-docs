@@ -1,0 +1,10 @@
+{
+  "title": "For administrators",
+  "defaultOpen": true,
+  "pages": [
+    "ingestion-setup",
+    "tokens",
+    "storage-import",
+    "own-provider"
+  ]
+}

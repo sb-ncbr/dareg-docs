@@ -1,0 +1,17 @@
+apiVersion: v2
+name: ingest-docs
+description: >-
+  Documentation site for automated data ingestion from scientific instruments
+  (DAREG, DDRapp, Onedata), served by the CERIT-SC Fumadocs framework.
+type: application
+version: 0.1.0
+# Version of the Fumadocs framework image (cerit.io/docs/fuma) the chart is tested with.
+appVersion: "v16.17.1"
+home: https://github.com/sb-ncbr/dareg-docs
+sources:
+  - https://github.com/sb-ncbr/dareg-docs
+  - https://github.com/CERIT-SC/fumadocs
+keywords:
+  - documentation
+  - fumadocs
+  - e-infra

@@ -1,0 +1,139 @@
+---
+title: Automated ingestion with Onedata
+description: Patterns for moving data from instrument PCs into a Onedata space automatically, with examples.
+---
+
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+
+Plain Onedata gives you the building blocks: spaces, tokens, Oneclient, the REST API and storage import. This page shows how to combine them into an automated pipeline for an instrument. If you need a dataset registry, metadata forms and a ready-made instrument client, look at [DAREG](/docs/dareg) or [DDRapp](/docs/ddrapp) instead.
+
+## Choose a pattern
+
+| Pattern | Works when | Effort |
+|---|---|---|
+| **A. Mount + sync** | The acquisition PC, or a gateway that can read its data, runs Linux | Low |
+| **B. Storage import** | Instruments already write to a network storage that a Oneprovider can access | Low for users, done by administrators |
+| **C. REST API upload** | Any OS, including Windows, with outbound HTTPS; you can script | Medium |
+
+<Callout type="warn" title="Never put your personal token on an instrument PC">
+Create a dedicated token for each instrument, restricted to its target folder and, where possible, to write-only use from known IP addresses. See [Tokens](/docs/onedata/admin/tokens).
+</Callout>
+
+## A. Mount with Oneclient and sync
+
+The instrument software writes to a local folder. A scheduled job copies finished files into the mounted space. Keeping a local buffer means measurements never wait for the network.
+
+```mermaid
+flowchart LR
+    INS["Instrument software"] --> LOC[("Local data folder")]
+    LOC -->|"rsync every N minutes"| MNT["Oneclient mount<br/>/mnt/onedata"]
+    MNT --> SP[("Onedata space")]
+```
+
+```bash title="/usr/local/bin/ingest.sh"
+#!/bin/bash
+set -euo pipefail
+export ONECLIENT_PROVIDER_HOST=<provider-hostname>
+export ONECLIENT_ACCESS_TOKEN="$(cat /etc/onedata/instrument.token)"
+MNT=/mnt/onedata
+SRC=/data/instrument/
+DST="$MNT/<space-name>/raw/$(hostname)/"
+
+# mount if not mounted
+mountpoint -q "$MNT" || oneclient "$MNT"
+
+# copy files not modified in the last 10 minutes (finished writing)
+mkdir -p "$DST"
+cd "$SRC"
+find . -type f -mmin +10 -print0 | rsync -a --from0 --files-from=- --checksum ./ "$DST"
+```
+
+Run it every 15 minutes with a systemd timer or cron:
+
+```bash
+*/15 * * * * /usr/local/bin/ingest.sh >> /var/log/ingest.log 2>&1
+```
+
+Tips:
+
+- Use `rsync --checksum` or compare checksums afterwards when integrity matters.
+- Delete local copies only after verifying them in Onedata, never in the same step.
+- Windows instrument PCs: share the data folder over SMB and run the script on a small Linux **gateway** that mounts both the share and the space.
+
+## B. Storage import
+
+If instruments save to a lab NAS or file server, an administrator can **import** that storage into a space. Files appear in the space without being copied, and new files are picked up by periodic scans. See [Storage import](/docs/onedata/admin/storage-import).
+
+This is the least intrusive option for operators, as nothing changes at the instrument. It requires a Oneprovider that can access the storage, typically deployed by your institution; see [Running your own provider](/docs/onedata/admin/own-provider).
+
+## C. Upload with the REST API
+
+Any machine with outbound HTTPS can upload with the Oneprovider REST API. This is how the DAREG Lab Client works.
+
+<Tabs items={['curl', 'Python']}>
+<Tab value="curl">
+
+```bash
+PROVIDER=https://<provider-hostname>/api/v3/oneprovider
+TOKEN="$(cat instrument.token)"
+
+# resolve the ID of the target folder
+DIR_ID=$(curl -s -H "X-Auth-Token: $TOKEN" \
+  -X POST "$PROVIDER/lookup-file-id/<space-name>/raw" | jq -r .fileId)
+
+# create a file with content in that folder
+curl -H "X-Auth-Token: $TOKEN" -H "Content-Type: application/octet-stream" \
+  -X POST "$PROVIDER/data/$DIR_ID/children?name=measurement-001.tif" \
+  --data-binary @measurement-001.tif
+```
+
+</Tab>
+<Tab value="Python">
+
+```python
+import os, requests
+
+PROVIDER = "https://<provider-hostname>/api/v3/oneprovider"
+HEADERS = {"X-Auth-Token": open("instrument.token").read().strip()}
+
+def folder_id(path: str) -> str:
+    r = requests.post(f"{PROVIDER}/lookup-file-id/{path}", headers=HEADERS)
+    r.raise_for_status()
+    return r.json()["fileId"]
+
+def upload(local: str, parent_path: str) -> None:
+    with open(local, "rb") as f:
+        r = requests.post(
+            f"{PROVIDER}/data/{folder_id(parent_path)}/children",
+            params={"name": os.path.basename(local)},
+            headers={**HEADERS, "Content-Type": "application/octet-stream"},
+            data=f,
+        )
+    r.raise_for_status()
+
+upload("measurement-001.tif", "<space-name>/raw")
+```
+
+</Tab>
+</Tabs>
+
+Notes:
+
+- URL-encode path segments that contain spaces or special characters, for example `My%20Space/raw`.
+- For **large files**, create the file first and then write it in chunks with `PUT $PROVIDER/data/$FILE_ID/content?offset=<bytes>`, so an interrupted upload can resume from the last chunk. The DAREG Lab Client uses 10 MB chunks.
+- `PUT $PROVIDER/data/$PARENT_ID/path/<relative/path>?create_parents=true` creates a file at a relative path in one call, including any missing intermediate folders.
+- Endpoint reference: [Onedata REST API documentation](https://onedata.org/docs/25/). The Python library **OnedataFS** offers a higher-level, file-system-like interface.
+
+## Add metadata
+
+Attach metadata so that data stay understandable without a registry, for example as JSON metadata on the experiment folder: operator, instrument, sample, settings. Use the web portal (file context menu → Metadata) or the REST API. Keep a consistent set of keys across instruments and agree on it in your team.
+
+## Organise the space
+
+A predictable layout makes automation and later search easier, for example:
+
+```text
+<space>/
+  raw/<instrument>/<YYYY>/<YYYY-MM-DD>_<sample-or-experiment>/
+  processed/<project>/...
+```

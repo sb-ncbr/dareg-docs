@@ -1,0 +1,62 @@
+---
+title: Onedata overview
+description: Onedata is the e-INFRA CZ distributed data management service. Use it to store, share and access large research data, and as a foundation for your own ingestion pipelines.
+---
+
+import { Rocket, HardDriveUpload, Settings } from 'lucide-react';
+
+**Onedata** is a distributed data management system provided to the Czech research community as an **e-INFRA CZ service** at [onedata.e-infra.cz](https://onedata.e-infra.cz). It gives you one unified view of your data, organised in **spaces**, regardless of which storage system or data centre physically holds them.
+
+Onedata is a general-purpose service. This section focuses on using it **directly** for automated ingestion from instruments, without an additional registry application on top.
+
+<Callout type="info" title="Onedata and DAREG">
+[DAREG](/docs/dareg) uses Onedata as its storage backend and adds a dataset registry, metadata templates and the Lab Client. If you use DAREG, your data are in Onedata, and everything on these pages, such as Oneclient mounts and the web portal, works for them too.
+</Callout>
+
+## Why Onedata for instrument data
+
+- **File-system semantics.** Spaces behave like folders: mount them with [Oneclient](/docs/onedata/users/oneclient) on Linux, or use the web portal. Instrument software and analysis tools work with them without S3 concepts.
+- **Bring data to compute.** Data can be replicated to a provider close to an HPC cluster or cloud, and processed there with high throughput.
+- **Expose data in place.** Storage where instruments already write, such as a lab NAS, can be **imported** into a space by an administrator, with no copying.
+- **Fine-grained tokens.** Access tokens can be limited to a path, a time window, read-only access or an interface. This is ideal for unattended instrument PCs and scripts.
+- **Sharing.** Collaborate through space membership and groups, or publish read-only shares.
+- **Metadata.** Attach key-value, JSON or RDF metadata to files and folders.
+- **Many storage backends.** POSIX, NFS, S3, Ceph, HTTP and XRootD storages can support spaces.
+
+## Typical ingestion patterns
+
+```mermaid
+flowchart TB
+    subgraph A["Pattern 1: mount"]
+        direction LR
+        PC1["Linux acquisition PC<br/>or gateway"] -->|"Oneclient mount<br/>rsync / copy"| SP1[("Space")]
+    end
+    subgraph B["Pattern 2: storage import"]
+        direction LR
+        PC2["Instrument PC"] -->|"writes to"| NAS[("Lab NAS")]
+        NAS -->|"imported by Oneprovider"| SP2[("Space")]
+    end
+    subgraph C["Pattern 3: API"]
+        direction LR
+        PC3["Any PC<br/>script"] -->|"REST API<br/>restricted token"| SP3[("Space")]
+    end
+    A ~~~ B ~~~ C
+```
+
+Details and recommendations: [Automated ingestion with Onedata](/docs/onedata/users/automated-ingestion).
+
+## Service guarantees
+
+All providers managed by the e-INFRA CZ Onedata service are backed by data storage operated by CESNET in the Czech Republic. The [Terms and Conditions of CESNET Data Storage Services](https://docs.du.cesnet.cz/en/docs/introduction/terms-of-usage) apply. Guarantees for spaces on other providers depend on the storage behind them.
+
+<Cards>
+  <Card title="Get started" icon={<Rocket />} href="/docs/onedata/users/get-started">
+    Account, access methods and your first space.
+  </Card>
+  <Card title="Automate ingestion" icon={<HardDriveUpload />} href="/docs/onedata/users/automated-ingestion">
+    Patterns for moving instrument data into a space automatically.
+  </Card>
+  <Card title="For administrators" icon={<Settings />} href="/docs/onedata/admin/ingestion-setup">
+    Spaces, tokens, storage import and your own provider.
+  </Card>
+</Cards>

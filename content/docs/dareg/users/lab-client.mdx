@@ -1,0 +1,97 @@
+---
+title: Recording experiments with the Lab Client
+description: How instrument operators use the DAREG Lab Client to register experiments and upload data automatically.
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+The **DAREG Lab Client** runs on the instrument's acquisition PC. It knows which instrument it belongs to, shows the bookings for that instrument, and uploads everything your instrument software writes into the experiment's data folder to Onedata. No manual copying is needed.
+
+![DAREG Lab Client during a reservation](/img/dareg/lab-client.png)
+
+<Callout type="info" title="Installed by your facility">
+The Lab Client is installed and configured on each instrument PC by facility staff. If it is missing or shows a configuration error, contact your facility manager. Administrators: see [Instruments and Lab Client](/docs/dareg/admin/instruments).
+</Callout>
+
+## The screen at a glance
+
+- **Left panel**: facility and instrument information, contacts, and the current date and time.
+- **Agenda**: reservations of this instrument. A reservation corresponds to a **dataset** in DAREG.
+- **Reservation view**: the list of **experiments** in the dataset, a form for the selected experiment, and *Data Information* with the upload status: files loaded, files transferred, upload speed.
+
+## Record a measurement
+
+<Steps>
+<Step>
+
+### Open your reservation
+
+Select your reservation in the agenda and confirm. The Lab Client finds the matching dataset in DAREG or creates it, using the collection's default metadata template.
+
+</Step>
+<Step>
+
+### Add an experiment
+
+Click **Add experiment** and fill in:
+
+- **Name**: a short, descriptive name of the run, for example `sample-12_tilt-series`.
+- **Data folder**: the folder where the instrument software saves data for this run. It defaults to the instrument's standard data folder; pick a different one with the folder button.
+- **Note**: optional free text: conditions, problems, anything worth remembering.
+
+Save the experiment.
+
+</Step>
+<Step>
+
+### Start
+
+Click **Start** when you begin measuring. The status changes to *running* and the Lab Client starts watching the data folder. New and changed files are uploaded every few seconds while you work.
+
+</Step>
+<Step>
+
+### Measure
+
+Operate the instrument as usual and make sure its software writes into the experiment's data folder. You can follow *Loaded* versus *Transferred* in the Data Information panel.
+
+</Step>
+<Step>
+
+### Stop
+
+Click **Stop** when the run is finished. The status changes to *synchronizing* while the remaining files are uploaded, and to *success* when everything is in Onedata.
+
+</Step>
+<Step>
+
+### Next experiment or end reservation
+
+Add further experiments for additional runs in the same session. When you are done, click **End reservation**. This marks the dataset as *finished*, and it can no longer receive new experiments from the Lab Client.
+
+</Step>
+</Steps>
+
+## Good practice
+
+<Callout type="warn" title="The data folder is mirrored">
+While an experiment is running or synchronising, the Lab Client keeps Onedata **identical** to the data folder. Files you **delete** from the folder during that time are deleted in Onedata as well. Do not clean up the folder before the experiment reaches *success*.
+</Callout>
+
+- **Use a fresh folder for each experiment.** Mixing runs in one folder mixes their data in DAREG.
+- **Do not close the Lab Client** or shut down the PC while an experiment shows *synchronizing*.
+- **Large sessions**: upload speed depends on the network of the instrument PC. Check *Upload speed* and plan for the transfer to finish before the next user arrives.
+- **Discard** an experiment you started by mistake instead of leaving it half-finished.
+- **Add metadata** in the [web interface](/docs/dareg/users/web-interface) after the session; the Lab Client records only name, times and note.
+
+## Experiment statuses
+
+| Status | Meaning |
+|---|---|
+| *new* | Created, not yet saved with a data folder |
+| *prepared* | Saved and ready to start |
+| *running* | Measurement in progress; files upload continuously |
+| *synchronizing* | Stopped; remaining files are uploading |
+| *success* | All files uploaded |
+| *failure* | Upload failed; contact facility staff |
+| *discarded* | Cancelled by the operator |

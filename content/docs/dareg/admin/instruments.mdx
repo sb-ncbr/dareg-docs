@@ -1,0 +1,102 @@
+---
+title: Instruments and Lab Client
+description: Register instruments, issue device tokens, and install and configure the DAREG Lab Client on instrument PCs.
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+Each instrument PC running the Lab Client acts as a dedicated **instrument account** in DAREG, authenticated with a device token.
+
+<Steps>
+<Step>
+
+### Register the instrument
+
+In the Django admin (`/admin/`), add an **Instrument**:
+
+| Field | Description |
+|---|---|
+| Name | Instrument name shown to operators |
+| Facility | Owning facility |
+| Method | Measurement method, shown in the Lab Client |
+| Support, Contact | Who operators call when something goes wrong |
+| Default data dir | Folder preselected for new experiments, default `/data`. Use the vendor software's output folder, for example `D:\Data`. |
+
+Saving creates a user account `instrument-<name>` and adds it to the facility's **editor** group, so the instrument can create datasets and experiments in that facility's collections.
+
+</Step>
+<Step>
+
+### Create a device token
+
+In the Django admin, open **Auth tokens** and create a token for the `instrument-<name>` user. **Copy the token immediately**; it is shown only once.
+
+</Step>
+<Step>
+
+### Install the Lab Client
+
+Download the installer for the PC's operating system from the [dareg-lab releases](https://github.com/sb-ncbr/dareg-lab/releases):
+
+| OS | Package |
+|---|---|
+| Windows | `.msi` or `-setup.exe` |
+| macOS | `.dmg` (Apple silicon or Intel) |
+| Linux | `.deb`, `.rpm` or `.AppImage` |
+
+Install it under the account operators use at the instrument.
+
+</Step>
+<Step>
+
+### Configure the Lab Client
+
+Create `config.json` in the application's configuration directory:
+
+```json title="config.json"
+{
+  "dareg_url": "https://dareg.example.org",
+  "token": "<device-token>"
+}
+```
+
+| OS | Configuration directory |
+|---|---|
+| Windows | `%APPDATA%\com.davidkonecny.dareg-lab-client\` |
+| macOS | `~/Library/Application Support/com.davidkonecny.dareg-lab-client/` |
+| Linux | `~/.config/com.davidkonecny.dareg-lab-client/` |
+
+`dareg_url` is the base URL under which the DAREG API is reachable. Restart the Lab Client. The left panel should show the facility and instrument details.
+
+</Step>
+<Step>
+
+### Test
+
+Create a test experiment, start it, copy a few files into its data folder, stop it and check that the files appear in the dataset folder in Onedata, and that the experiment reaches *success*.
+
+</Step>
+</Steps>
+
+## Network requirements
+
+The instrument PC needs **outbound HTTPS** to:
+
+- the DAREG API host,
+- the Oneprovider host(s) supporting the facility's spaces,
+- the Onezone (`onedata.e-infra.cz`).
+
+No inbound connections are needed.
+
+## How uploads work
+
+- The client polls the experiment's data folder every 5 seconds and detects new and changed files by SHA-256 content hash.
+- Files are uploaded to the Oneprovider REST API in 10 MB chunks using the temporary, path-restricted token issued for the experiment.
+- Deletions in the local folder are mirrored to Onedata while the experiment is running or synchronising.
+- Uploaded files are not re-verified against the source after transfer. If you need end-to-end verification, run a checksum workflow on the dataset (see [Extending DAREG](/docs/dareg/admin/extending#workflows)).
+
+## Operational tips
+
+- **One instrument, one token.** Revoke the token in Django admin if a PC is replaced or compromised.
+- Keep the data folder on a **local disk with enough space** for at least one full session. The client uploads from it but does not delete local copies.
+- Plan **local clean-up** of finished experiments on the instrument PC, after verifying they are in Onedata.

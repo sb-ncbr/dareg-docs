@@ -1,0 +1,64 @@
+---
+title: Extending DAREG
+description: REST API, metadata templates, search API, processing workflows and integration points.
+---
+
+## REST API
+
+Everything the web UI and Lab Client do goes through the DAREG REST API, so you can automate the same operations from scripts.
+
+| Endpoint | Purpose |
+|---|---|
+| `/api/schema/` | OpenAPI schema |
+| `/api/schema/swagger-ui/` | Interactive API documentation |
+| `/api/v1/` | Browsable API root |
+| `/api/v1/schemas/` | Metadata templates |
+| `/api/v1/schemas/<id>/fields/` | Flattened field list of a template, useful for building search UIs |
+| `/api/v1/query/` | Structured metadata search (`POST`) |
+| `/api/v1/workflow/`, `/api/v1/jobs/` | Workflow templates and processing jobs |
+| `/api/token/` | API token management |
+
+Authenticate with an OIDC access token (`Authorization: Bearer …`) or an API token (`Authorization: Token …`):
+
+```bash
+curl -H "Authorization: Token $DAREG_TOKEN" https://dareg.example.org/api/v1/schemas/
+```
+
+Generate a typed client from the OpenAPI schema, as the Lab Client does with [orval](https://orval.dev), or use any OpenAPI generator.
+
+## Metadata templates as code
+
+Templates are JSON documents, so they can be kept in Git and deployed through the API, for example from CI:
+
+```bash
+curl -X POST https://dareg.example.org/api/v1/schemas/ \
+  -H "Authorization: Token $DAREG_TOKEN" -H "Content-Type: application/json" \
+  -d @templates/light-microscopy-v2.json
+```
+
+The template body has `name`, `version`, `description`, `schema` (JSON Schema) and `uischema` (JSON Forms UI schema). Metadata are validated against the schema, draft-07. See [Metadata templates](/docs/dareg/users/metadata-templates) for authoring guidance.
+
+## Search API
+
+`POST /api/v1/query/` accepts a structured filter over datasets, experiments and metadata fields. The query format is documented in `docs/query.md` in the [dareg-api repository](https://github.com/sb-ncbr/dareg-api).
+
+## Workflows
+
+DAREG can run processing **workflows on data stored in Onedata** using the Onedata automation engine with OpenFaaS lambdas. Typical uses are checksums, format conversion and metadata extraction.
+
+- **Workflow templates** are attached to collections and define the operation type (`WriteData`, `Readonly`, `In-placeChange`, `Export`).
+- **Jobs** are created from the web UI (Jobs tab) or the API, and a background engine in the API submits and polls them.
+- Setting up OpenFaaS and the Onedata automation is described in `README.workflows.deployment.md`, and running a first job in `README.run.first.job.dareg.md`, both in the dareg-api repository. A ready-to-use demo computing file hashes is in `workflow-demo-hashes-of-the-files/`.
+
+## Integrations
+
+| Integration | Status |
+|---|---|
+| **Onedata** | Built in: spaces, folders, shares, datasets, temporary tokens |
+| **DataCite DOIs** | Built in, configured with environment variables |
+| **Instrument booking** | The Lab Client shows reservations from the API's reservation endpoint. Connecting a real booking system requires implementing that endpoint for your system. |
+| **Electronic lab notebooks** | Not built in; integrate through the REST API |
+
+## Contributing
+
+DAREG is developed in the open on GitHub. Report issues and propose changes in [dareg-api](https://github.com/sb-ncbr/dareg-api), [dareg-ui](https://github.com/sb-ncbr/dareg-ui) and [dareg-lab](https://github.com/sb-ncbr/dareg-lab).

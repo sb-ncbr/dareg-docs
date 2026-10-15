@@ -1,0 +1,30 @@
+---
+title: Glossary
+description: Terms used across the data ingestion documentation.
+---
+
+| Term | Meaning |
+|---|---|
+| **Acquisition PC** (instrument PC, console PC, control PC) | The computer attached to an instrument that runs the vendor software and first stores the measured data. |
+| **Airflow** | Apache Airflow, a workflow orchestrator. DDRapp uses it (as *DDRflow*) to pull data from instrument PCs. |
+| **Bucket** | Top-level container in S3 object storage. In DDRapp, one bucket per resource (project). |
+| **Collection** | In DAREG, a group of related datasets sharing a default metadata template. Called *project* in the DAREG API. |
+| **DOI** | Digital Object Identifier, a persistent identifier for citing a published dataset. |
+| **Dataset** | A set of files belonging together, for example all measurements of one sample or study, with a metadata record. |
+| **e-INFRA CZ** | Czech national e-infrastructure for research (CESNET, CERIT-SC, IT4Innovations), providing identity, compute and storage services. |
+| **e-INFRA CZ AAI** | The federated login service of e-INFRA CZ. Lets you sign in with your institutional account via eduID.cz. |
+| **Experiment** | A single acquisition run on an instrument within a dataset, with start and end time and its own folder. |
+| **Facility** | In DAREG, a core facility or lab that owns instruments and collections. |
+| **FAIR** | Findable, Accessible, Interoperable, Reusable: principles for good research data management. |
+| **Ingestion** | Moving data from their point of origin into managed storage, with metadata registration. |
+| **Metadata template / schema** | A definition of metadata fields (types, required fields, allowed values) from which input forms are generated. DAREG uses JSON Schema; DDRapp uses metadata schemes. |
+| **NRP** | National Repository Platform for research data, operated within EOSC CZ. |
+| **Onezone / Oneprovider** | Onedata components. Onezone handles identity and the federation of providers; a Oneprovider serves data from storage backends. |
+| **Oneclient** | Onedata command-line client that mounts spaces as a local directory on Linux. |
+| **Pull / push ingestion** | Pull: a central service fetches data from the instrument PC. Push: software on the instrument PC sends data out. |
+| **Resource** | In DDRapp, a project (typically loaded from CRIS), mapped to an S3 bucket. |
+| **S3** | Amazon S3-compatible object storage protocol, offered for example by CESNET. |
+| **Space** | In Onedata, a logical data container shared by a group of users and supported by storage at one or more providers. |
+| **Storage import** | Onedata feature that exposes data already present on a storage (for example an instrument NAS) in a space, without copying. |
+| **Tenant** | In DDRapp, an organisational unit (institute, faculty) with its own storage, Airflow and users. |
+| **Token** | A credential with limited scope and lifetime, used by instruments and scripts instead of personal passwords. |

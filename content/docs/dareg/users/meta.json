@@ -1,0 +1,11 @@
+{
+  "title": "For users",
+  "defaultOpen": true,
+  "pages": [
+    "getting-started",
+    "lab-client",
+    "web-interface",
+    "metadata-templates",
+    "sharing-and-publishing"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "For administrators",
+  "defaultOpen": true,
+  "pages": [
+    "installation",
+    "configuration",
+    "instruments",
+    "extending"
+  ]
+}

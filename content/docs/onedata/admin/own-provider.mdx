@@ -1,0 +1,32 @@
+---
+title: Running your own provider
+description: When and how an institution connects its own storage to the e-INFRA CZ Onedata federation with a Oneprovider.
+---
+
+Most labs simply use spaces on the e-INFRA CZ providers. Running **your own Oneprovider** makes sense when:
+
+- data must stay on **storage at your institution**, for example near the instruments or under local policies,
+- you want to **import existing storage** where instruments already write (see [Storage import](/docs/onedata/admin/storage-import)),
+- you need **high throughput** between local compute and storage, with Oneclient reading and writing the storage directly.
+
+Your provider joins the e-INFRA CZ **Onezone**, so users keep one login and one view of all their spaces. For example, CEITEC operates a provider for DAREG data alongside the e-INFRA CZ providers.
+
+## Requirements
+
+- A Linux server or VM, or a Kubernetes cluster, close to the storage, with enough CPU, RAM and fast disks for the provider's metadata database.
+- A **public DNS name** and HTTPS reachability from users and from the other Onedata services. Let's Encrypt certificates can be obtained automatically.
+- Access to the storage: POSIX mount, NFS, S3, Ceph and others.
+- A **provider registration token** for the e-INFRA CZ Onezone. Request it from [onedata@e-infra.cz](mailto:onedata@e-infra.cz) and describe your use case.
+
+## Steps
+
+1. **Contact the e-INFRA CZ Onedata team** to agree on the setup and the software version, and to get a registration token.
+2. **Deploy Oneprovider** following the [Onedata administrator guide](https://onedata.org/docs/25/), for example with Docker Compose on a single node.
+3. **Register** the provider in the e-INFRA CZ Onezone with the token, using the Onepanel deployment wizard.
+4. **Add storages** in Onepanel. Mark storages as *imported* if their existing content should appear in a space.
+5. **Support spaces**: space owners generate support tokens, and you grant them storage capacity.
+6. **Operate**: monitor, back up the provider's metadata database, and upgrade in coordination with the Onezone version.
+
+<Callout type="warn" title="Backups">
+A Oneprovider's metadata describe where file blocks are stored. Back them up regularly. Restoring metadata that are older than the storage content creates inconsistencies; see [Data availability details](/docs/onedata/troubleshooting/data-availability-details).
+</Callout>

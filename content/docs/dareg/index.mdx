@@ -1,0 +1,73 @@
+---
+title: DAREG overview
+description: DAREG (DAtaset REGistry) organises, describes and shares datasets produced by laboratory instruments, with automated upload into Onedata.
+---
+
+import { Rocket, Monitor, Settings } from 'lucide-react';
+
+![DAREG logo|60%](/img/dareg/DAREG-logo.png)
+
+**DAREG (DAtaset REGistry)** is a lightweight research data management platform. It helps researchers **organise, describe, find and share scientific datasets** produced by laboratory instruments. It was developed at Masaryk University for research environments including CEITEC and the National Centre for Biomolecular Research (NCBR). DAREG connects experimental data with the metadata needed to understand their origin, content and scientific context.
+
+DAREG provides a central registry and web interface for datasets stored in **[Onedata](/docs/onedata)**, the distributed data management service of e-INFRA CZ. Its desktop **Lab Client** uploads data from instrument PCs while you measure. DAREG supports research workflows aligned with the **FAIR principles**: making data findable, accessible, interoperable and reusable.
+
+## What DAREG does
+
+- **Automated acquisition.** The DAREG Lab Client on the instrument PC watches the experiment's data folder and uploads new and changed files to Onedata during and after the measurement.
+- **Dataset registration.** Every measurement is registered as an *experiment* within a *dataset*, together with the facility, instrument, operator, times and notes.
+- **Metadata templates.** Facilities define templates (JSON Schema) for their instruments and data types. DAREG turns them into web forms with required fields and validation.
+- **Search.** Datasets can be filtered by any metadata field with the dynamic search bar, and searches can be saved as dashboards.
+- **Access control and sharing.** Owner, editor and viewer permissions on collections and datasets, inherited from the facility downwards.
+- **Publication support.** Datasets can be shared through Onedata links and assigned DOIs to be cited in publications.
+
+## How data are organised
+
+```mermaid
+flowchart LR
+    F["Facility"] --> C["Collection"] --> D["Dataset"] --> E["Experiment"]
+    T["Metadata template"] -.->|"default for datasets"| C
+    F --> I["Instruments"]
+```
+
+- **Facility**: a core facility or laboratory. It owns instruments and collections, and holds the connection to Onedata.
+- **Collection**: groups related datasets, for example a project or a research group's data on one instrument. It defines the default metadata template and maps to a Onedata space.
+- **Dataset**: the files of a measurement campaign or sample, with metadata filled in according to the template. Each dataset is a folder in the collection's Onedata space.
+- **Experiment**: one acquisition run on an instrument, stored as a subfolder of the dataset.
+
+## Key advantages
+
+- **Less manual work.** Automated transfer and registration replace copying and connect lab data with their registry record.
+- **Easier data discovery.** Searchable metadata and organised collections help researchers find datasets and understand what they contain.
+- **Consistent, adaptable descriptions.** Configurable templates fit different disciplines while keeping shared standards within a collection.
+- **Controlled access and sharing.** Permissions decide who can view or manage datasets.
+- **Preserved research context.** Metadata stay connected to the stored files, which helps reproducibility.
+
+## Who is DAREG for?
+
+DAREG is designed for **shared laboratories with multiple instruments, users and workflows**.
+
+- **Researchers and students** organise, describe and retrieve data from their experiments.
+- **Core facility staff and laboratory managers** manage collections, maintain metadata templates and help users locate measurements.
+- **Research group leaders** get an overview of datasets produced within their group.
+- **Data stewards** support metadata quality, data organisation and publication.
+- **Research institutions** establish consistent data management practice across facilities.
+
+DAREG handles diverse data types, including microscopy images, molecular dynamics simulations and plant phenotyping measurements.
+
+## Service guarantees
+
+DAREG and Onedata are a data management platform, not storage, so data guarantees depend on the storage behind the Onedata space. For storage provided by e-INFRA CZ, the [Terms and Conditions of CESNET Data Storage Services](https://docs.du.cesnet.cz/en/docs/introduction/terms-of-usage) apply.
+
+## Next steps
+
+<Cards>
+  <Card title="Architecture" icon={<Settings />} href="/docs/dareg/architecture">
+    Components and how data flow between instrument, DAREG and Onedata.
+  </Card>
+  <Card title="Getting started" icon={<Rocket />} href="/docs/dareg/users/getting-started">
+    Log in, get access to a collection, learn the basics.
+  </Card>
+  <Card title="Lab Client" icon={<Monitor />} href="/docs/dareg/users/lab-client">
+    Record experiments and upload data at the instrument.
+  </Card>
+</Cards>

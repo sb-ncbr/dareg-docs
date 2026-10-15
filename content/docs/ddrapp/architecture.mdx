@@ -1,0 +1,83 @@
+---
+title: Architecture
+description: DDRapp components, the Airflow-based collection pipeline, storage layout and network design.
+---
+
+```mermaid
+flowchart TB
+    subgraph VLAN["Private instrument vLAN, deny-all"]
+        INS1["Instrument + PC<br/>Windows, SMB share"]
+        INS2["Instrument + PC<br/>Linux, SFTP"]
+    end
+    subgraph SRV["Institutional network"]
+        APP["DDRapp<br/>Spring Boot"]
+        PG[("PostgreSQL")]
+        ES[("Elasticsearch<br/>+ Kibana")]
+        AF["Airflow<br/>DDRflow DAGs"]
+    end
+    S3[("S3 storage<br/>CESNET S3")]
+    NRP["NRP repository<br/>InvenioRDM"]
+    CRIS["CRIS"]
+    USER["Users<br/>browser"] --> APP
+    APP --- PG
+    APP --- ES
+    APP -->|"trigger DAGs<br/>REST /api/v2"| AF
+    AF -->|"callbacks"| APP
+    AF -->|"SMB / SFTP pull"| INS1
+    AF -->|"SMB / SFTP pull"| INS2
+    AF -->|"upload with metadata"| S3
+    APP -->|"Explorer, links"| S3
+    APP -->|"publish draft"| NRP
+    CRIS -->|"projects"| APP
+```
+
+## Components
+
+| Component | Role | Technology |
+|---|---|---|
+| **DDRapp** | Web app and REST API: tenants, users, instruments, resources, datasets, experiments, metadata schemes, Explorer | Java, Spring Boot, Thymeleaf UI being migrated to React; Swagger at `/swagger-ui/` |
+| **PostgreSQL** | Application database, with Liquibase migrations | PostgreSQL 17 |
+| **Elasticsearch / Kibana** | Index of denormalised experiment metadata, read by Airflow DAGs; dashboards | Elastic stack 9.x |
+| **DDRflow** | Data collection pipelines and logbook generation | Apache Airflow 3.x, [ddrflow repository](https://gitlab.com/heytul/ddrflow) |
+| **S3 storage** | Data and metadata storage, configured per tenant | CESNET S3 or any S3-compatible service |
+| **Integrations** | CRIS (projects), NRP/InvenioRDM (publication), Perun (user provisioning), SMTP | REST |
+
+## Collection pipeline
+
+```mermaid
+sequenceDiagram
+    actor U as Operator
+    participant APP as DDRapp
+    participant AF as Airflow
+    participant PC as Instrument PC
+    participant S3 as S3
+    U->>APP: Start measurement
+    APP->>AF: Trigger experiment_start DAG
+    AF->>PC: Create experiment folder on share
+    U->>PC: Measure, save to the folder
+    U->>APP: Stop measurement
+    APP->>APP: Write experiment metadata to Elasticsearch
+    APP->>AF: Trigger experiment_end DAG
+    AF->>PC: Pull new and modified files
+    AF->>S3: Upload files with metadata
+```
+
+- DAGs are named `experiment_start_sftp`, `experiment_start_samba`, `experiment_end_sftp` and `experiment_end_samba`, depending on the PC's protocol.
+- Collection is **incremental**: files modified since the last synchronisation are uploaded, and changed files become new versions.
+- Data found outside any running experiment go to an `unknown-measurements/` prefix of the bucket instead of being lost.
+- **Large files** (gigabytes) can be uploaded directly from the control PC to NRP by a script that Airflow deploys, bypassing the Airflow server.
+
+## Network scenarios
+
+| | Private vLAN | Public IP | Super-light |
+|---|---|---|---|
+| Instrument network | Isolated vLAN, deny-all firewall | Institutional network and firewall | No connected instruments |
+| Automated collection | Yes, SMB/SFTP from Airflow | Yes, SMB/SFTP from Airflow | No, manual upload only |
+| Infrastructure needed | vLAN + firewall | None extra | None extra |
+| Best for | Full isolation of instrument PCs | Institutions with their own IT setup | Pilots, small deployments |
+
+In the **private vLAN** scenario, instrument PCs may only receive OS and antivirus updates, exchange data with the Airflow server, and accept remote support sessions on explicitly opened ports. They cannot talk to each other or to the internet.
+
+## Multi-tenancy
+
+A **tenant** (an institute or faculty) has **departments**, users and instruments. Each tenant has its own **S3 configuration** and **Airflow configuration**, stored encrypted in the database, so tenants' data and pipelines stay separated within one DDRapp instance.

@@ -1,0 +1,144 @@
+# Default values for the ingest-docs chart.
+#
+# Two deployment modes are supported:
+#
+#   mode: git    (default) The upstream Fumadocs framework image clones `content.repository`
+#                at `content.revision` on every pod start, builds the site and serves it.
+#                No registry needed. A new commit is deployed by changing `content.revision`
+#                (the Makefile passes the current commit SHA) or by restarting the pod.
+#                The pod needs ~2-4 minutes and ~3 GiB of memory to build before it is Ready.
+#
+#   mode: image  Serve an image built by the repository Dockerfile (`make image push`).
+#                The site is built at image-build time, so pods start in seconds, use far
+#                less memory and do not depend on GitHub being reachable.
+
+mode: git
+
+image:
+  # mode=git: the framework image. mode=image: your prebuilt image (e.g. cerit.io/<project>/ingest-docs).
+  repository: cerit.io/docs/fuma
+  # Defaults to .Chart.AppVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Used only in mode=git.
+content:
+  # Public HTTPS URL of this repository. For a private repository, put a URL containing
+  # credentials into a Secret and reference it via `content.repositorySecret`.
+  repository: https://github.com/sb-ncbr/dareg-docs.git
+  # Branch, tag or full commit SHA to build.
+  revision: main
+  # Optional: existing Secret with key `url` holding the full clone URL
+  # (e.g. https://oauth2:<token>@gitlab.example.org/group/repo.git). Overrides `repository`.
+  repositorySecret: ""
+
+# Page that `/`, `/<lang>` and `/<lang>/docs` redirect to. Must not be `/<lang>/docs` itself.
+# In mode=image it is baked in at build time (Dockerfile ARG STARTPAGE) and this value is ignored.
+startPage: /en/docs/overview
+
+# Public hostname of the site. Used for the HTTPRoute/Ingress and for absolute URLs in page metadata.
+host: ingest-docs.dyn.cloud.e-infra.cz
+
+# Serve the site under a path prefix of `host`, e.g. "/docs" for https://<host>/docs/.
+# Empty serves it at the root. The prefix is compiled into the site (BASE_PATH); in mode=image
+# it must match the Dockerfile build argument BASE_PATH.
+basePath: ""
+
+# Optional features of the framework, configured through environment variables:
+#   "Ask AI" chat (OpenAI-compatible endpoint): LOCAL_URL, LOCAL_API_KEY, LOCAL_MODEL
+#   e-INFRA CZ login required for the chat:   AUTHORITY_PROD, AUTHORITY_PROD_CONFIG,
+#                                             CLIENT_ID_PROD, CLIENT_SECRET_PROD, AUTH_SECRET
+# Without the login variables the pages work normally, but the framework logs an
+# "[auth][error]" line whenever a browser polls /api/auth/session. That is harmless.
+# Put secret values into a Secret and list it in `envFrom`.
+env: []
+#  - name: LOCAL_URL
+#    value: https://llm.ai.e-infra.cz/v1
+#  - name: LOCAL_MODEL
+#    value: gpt-oss-120b
+envFrom: []
+#  - secretRef:
+#      name: ingest-docs-ai
+
+replicaCount: 1
+
+# Resources must have limits on the CERIT-SC platform.
+# mode=git needs the build headroom; in mode=image ~250m CPU / 512Mi memory is plenty.
+resources:
+  requests:
+    cpu: "1"
+    memory: 2Gi
+    ephemeral-storage: 2Gi
+  limits:
+    cpu: "2"
+    memory: 4Gi
+    ephemeral-storage: 4Gi
+
+# Probes. The startup probe allows up to 15 minutes for the clone and build in mode=git.
+startupProbe:
+  periodSeconds: 10
+  failureThreshold: 90
+readinessProbe:
+  periodSeconds: 10
+  failureThreshold: 3
+livenessProbe:
+  periodSeconds: 30
+  failureThreshold: 3
+
+service:
+  port: 80
+
+# Recommended on CERIT-SC: Gateway API HTTPRoute attached to the shared Traefik gateway.
+# Works out of the box (DNS + wildcard TLS) for single-label `<name>.dyn.cloud.e-infra.cz` hosts.
+httpRoute:
+  enabled: true
+  gateway:
+    name: traefik-gateway
+    namespace: kube-system
+    httpsSection: websecure
+    httpSection: web
+  # Also create the HTTP -> HTTPS redirect route (the gateway does not redirect on its own).
+  redirectHttp: true
+
+# Alternative: classic Ingress via the `nginx-traefik` emulation class, with a cert-manager
+# certificate. Use it for custom (non dyn.cloud.e-infra.cz) hostnames; disable httpRoute then.
+ingress:
+  enabled: false
+  className: nginx-traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-gateway
+  # Defaults to "<host with dots replaced by dashes>-tls".
+  tlsSecretName: ""
+
+# Allow inbound traffic to the pods only from the namespace of the ingress gateway.
+networkPolicy:
+  enabled: false
+  ingressNamespace: kube-system
+
+podAnnotations: {}
+podLabels: {}
+
+# Required by the CERIT-SC Pod Security Admission policy.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+nameOverride: ""
+fullnameOverride: ""

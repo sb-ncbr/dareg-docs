@@ -1,0 +1,12 @@
+{
+  "title": "For users",
+  "defaultOpen": true,
+  "pages": [
+    "get-started",
+    "request-space",
+    "web-portal",
+    "oneclient",
+    "automated-ingestion",
+    "where-is-my-data"
+  ]
+}

@@ -1,0 +1,47 @@
+---
+title: Working in the web interface
+description: Browse collections, describe datasets with metadata, search, and access your data in DAREG Web.
+---
+
+## Browse collections and datasets
+
+- **Collections** list all collections you can access. Open one to see its datasets, its default template and, for owners, its settings.
+- **Datasets** show every dataset you can access across collections. Open a dataset to see:
+  - its **metadata**, filled in according to the template,
+  - its **experiments**, with times, status and notes,
+  - the location of its data in **Onedata**.
+
+## Create a dataset manually
+
+Datasets from instruments are created by the [Lab Client](/docs/dareg/users/lab-client). To register a dataset by hand, for example for data from an instrument without the Lab Client:
+
+1. Open the collection and choose to create a new dataset, or use **Datasets → new**.
+2. Enter name and description and select the metadata template. The collection's default is preselected.
+3. Fill in the metadata form and save. DAREG creates the dataset folder in the collection's Onedata space.
+4. Upload files into that folder through the [Onedata web portal](/docs/onedata/users/web-portal) or [Oneclient](/docs/onedata/users/oneclient).
+
+## Describe data with metadata
+
+The metadata form is generated from the dataset's [template](/docs/dareg/users/metadata-templates). Required fields are marked, and values are validated as you type: numbers, dates, allowed values. Fill in the metadata soon after the measurement, while you still remember the details. It is what lets you and others find the dataset later.
+
+## Search
+
+The search bar at the top builds **structured filters** step by step. Choose what to search (datasets, experiments), a field, any template field included, an operator (*contains*, *equals*, …) and a value. Suggestions are offered from existing data. Combine several filters to narrow down results.
+
+- **Extensive filter** opens a dialog with all filters at once: time spans, status, metadata fields.
+- **History** brings back recent searches.
+- Save a search to **Dashboards** to reuse it with one click.
+
+## Access the data files
+
+Files are stored in Onedata, so you can use any Onedata access method:
+
+| Need | Use |
+|---|---|
+| Look at or download a few files | [Onedata web portal](/docs/onedata/users/web-portal) |
+| Process data on a workstation or HPC cluster | [Oneclient](/docs/onedata/users/oneclient) mount of the collection's space |
+| Scripted or programmatic access | Onedata REST API, see [Automated ingestion with Onedata](/docs/onedata/users/automated-ingestion) |
+
+## Processing jobs
+
+Collections and datasets have a **Jobs** tab. If your facility has configured workflow templates, you can run processing workflows on the data directly in Onedata, for example computing checksums or converting formats, and follow their status there.

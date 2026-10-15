@@ -1,0 +1,14 @@
+{
+  "title": "Data Ingestion Automation",
+  "description": "Overview: automating data flows from scientific instruments",
+  "icon": "Workflow",
+  "root": true,
+  "pages": [
+    "index",
+    "how-it-works",
+    "choosing-a-solution",
+    "planning",
+    "glossary",
+    "support"
+  ]
+}

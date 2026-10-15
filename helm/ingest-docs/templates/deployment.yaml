@@ -1,0 +1,120 @@
+{{- if not (has .Values.mode (list "git" "image")) }}
+{{- fail "mode must be either \"git\" or \"image\"" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ingest-docs.fullname" . }}
+  labels:
+    {{- include "ingest-docs.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "ingest-docs.selectorLabels" . | nindent 6 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Keep serving the old version until the new pod has finished its build.
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      annotations:
+        {{- if eq .Values.mode "git" }}
+        # A changed revision rolls the pod, which then rebuilds from that revision.
+        ingest-docs/content-revision: {{ .Values.content.revision | quote }}
+        {{- end }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "ingest-docs.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: docs
+          image: "{{ .Values.image.repository }}:{{ include "ingest-docs.imageTag" . }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          env:
+            - name: HOST
+              value: {{ .Values.host | quote }}
+            - name: NEXT_TELEMETRY_DISABLED
+              value: "1"
+            # TLS terminates at the gateway; lets the framework's auth (Ask AI login) trust the forwarded host.
+            - name: AUTH_TRUST_HOST
+              value: "true"
+            {{- if eq .Values.mode "git" }}
+            - name: STARTPAGE
+              value: {{ .Values.startPage | quote }}
+            {{- with include "ingest-docs.basePath" . }}
+            - name: BASE_PATH
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if .Values.content.repositorySecret }}
+            - name: URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.content.repositorySecret }}
+                  key: url
+            {{- else }}
+            - name: URL
+              value: {{ required "content.repository is required in mode=git" .Values.content.repository | quote }}
+            {{- end }}
+            # The framework's start script clones URL, checks out BRANCH (branch, tag or commit SHA),
+            # overlays the repository onto the framework, runs `pnpm build` and `pnpm start`.
+            - name: BRANCH
+              value: {{ required "content.revision is required in mode=git" .Values.content.revision | quote }}
+            {{- end }}
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          startupProbe:
+            httpGet:
+              path: {{ include "ingest-docs.probePath" . }}
+              port: http
+            periodSeconds: {{ .Values.startupProbe.periodSeconds }}
+            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: {{ include "ingest-docs.probePath" . }}
+              port: http
+            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

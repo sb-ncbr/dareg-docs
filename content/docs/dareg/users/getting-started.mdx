@@ -1,0 +1,45 @@
+---
+title: Getting started
+description: Log in to DAREG, get access to your facility's collections and find your way around.
+---
+
+## Prerequisites
+
+- An institutional account that can log in through the identity provider configured for your DAREG instance, typically your university account or e-INFRA CZ.
+- Access granted by your **facility or collection manager**. A new account sees nothing until someone shares a collection or dataset with it.
+
+## Log in
+
+1. Open your facility's DAREG web address. Ask your facility if you do not know it.
+2. Click the login button and sign in with your institutional account.
+3. On first login, DAREG creates your user profile automatically. Tell your facility manager you have logged in so they can grant you access.
+
+## The main sections
+
+| Section | What you find there |
+|---|---|
+| **Collections** | Groups of datasets, typically per project, research group or instrument. Each has a default metadata template. |
+| **Datasets** | All datasets you can see. Filter, search, open details and experiments. |
+| **Templates** | Metadata templates: their fields and form preview. Managers create and edit them here. |
+| **Dashboards** | Saved searches for quick access, for example "my datasets from last month on the cryo-EM". |
+
+![DAREG web interface with the dynamic search bar](/img/dareg/web-search.png)
+
+## Roles and permissions
+
+Access is granted per **collection** or **dataset**, and is inherited downwards: facility → collection → dataset → experiment.
+
+| Role | Can |
+|---|---|
+| **Viewer** | See the collection or dataset, its metadata, experiments and data |
+| **Editor** | Everything a viewer can, plus create datasets and experiments and edit metadata |
+| **Owner** | Everything an editor can, plus delete, manage who has access and transfer ownership |
+
+Whoever creates a collection or dataset becomes its owner.
+
+## Typical workflows
+
+- **I measure on an instrument**: use the [Lab Client](/docs/dareg/users/lab-client) at the instrument PC. Your data and experiment records appear in DAREG automatically.
+- **I want to find and describe my data**: use the [web interface](/docs/dareg/users/web-interface).
+- **I manage a facility or collection**: set up [metadata templates](/docs/dareg/users/metadata-templates) and [share access](/docs/dareg/users/sharing-and-publishing).
+- **I want to process data on a cluster**: your data live in Onedata. Mount the space with [Oneclient](/docs/onedata/users/oneclient) or download them through the [Onedata web portal](/docs/onedata/users/web-portal).

@@ -1,0 +1,26 @@
+# Deployment of the documentation at https://dareg.nrp.eosc.cz/docs on kubh-cluster
+# (namespace nrp-ka53-docs-ns).
+#
+#   make deploy KUBE_CONTEXT=kubh-cluster NAMESPACE=nrp-ka53-docs-ns VALUES=helm/ingest-docs/values-kubh-nrp.yaml
+#
+# dareg.nrp.eosc.cz is a CNAME of kubh-pub.cerit-sc.cz, the cluster's legacy ingress-nginx load
+# balancer, so the site is exposed with an nginx Ingress and a letsencrypt-prod certificate.
+# If the CNAME is moved to kubh-lb.cerit-sc.cz (Traefik), switch to className nginx-traefik and
+# the letsencrypt-gateway issuer.
+
+host: dareg.nrp.eosc.cz
+basePath: /docs
+
+httpRoute:
+  enabled: false
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    kubernetes.io/tls-acme: "true"
+  tlsSecretName: dareg-nrp-eosc-cz-docs-tls
+
+networkPolicy:
+  enabled: false

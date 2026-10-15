@@ -1,0 +1,51 @@
+---
+title: Recording measurements
+description: Start and stop measurements in DDRapp so that instrument data are collected and backed up automatically.
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+With DDRapp, the operator adds only two steps to the usual routine: **start** the measurement in the web app before measuring and **stop** it afterwards. Everything else, from creating folders to backing up to S3, happens automatically.
+
+<Steps>
+<Step>
+
+### Start the measurement in DDRapp
+
+Open DDRapp, choose the **instrument**, the **dataset** and fill in the measurement form: name and any fields required by the instrument's metadata scheme. Starting the measurement makes DDRapp create a folder for this experiment on the instrument PC's shared disk.
+
+</Step>
+<Step>
+
+### Measure
+
+Operate the instrument with its own software, and save or export the data into the folder created for the experiment.
+
+<Callout type="info">
+If the vendor software cannot change its output folder, your administrators can set up automatic relocation: data are moved from the software's default folder into the running experiment's folder before collection.
+</Callout>
+
+</Step>
+<Step>
+
+### Stop the measurement
+
+Stop the measurement in DDRapp. The experiment's metadata are recorded and Airflow collects the data from the instrument PC and uploads them to S3, with metadata attached to every file.
+
+</Step>
+<Step>
+
+### Check the data
+
+Open the dataset in [Explorer](/docs/ddrapp/users/explorer-and-publishing) to verify that the files arrived. You can process them locally or remotely, without copying files by hand.
+
+</Step>
+</Steps>
+
+## Good to know
+
+- **Data collection is incremental.** Files changed after collection are uploaded again as new versions.
+- **Data without a running measurement** are not lost. They are stored in the bucket's `unknown-measurements` folder.
+- **Batch experiments**: several experiments can be collected and closed at once; their end time is taken from the files' modification times.
+- **Old browsers on instrument PCs**: DDRapp offers a simplified interface that works on legacy browsers. Users of very old Internet Explorer versions are redirected to it automatically.
+- **Instruments without network connection** can be set to **manual upload**: you record the measurement in DDRapp and upload the files through the web UI.

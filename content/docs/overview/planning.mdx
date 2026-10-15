@@ -1,0 +1,88 @@
+---
+title: Planning automation for your lab
+description: A practical checklist for research teams and facility managers preparing to automate data ingestion.
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+Automation projects succeed when the lab, the IT department and the service provider agree on a few basics up front. Use this page as a checklist before you contact a provider or start a deployment.
+
+<Steps>
+<Step>
+
+### Inventory your instruments
+
+For each instrument, write down:
+
+- **Name, model and location**, and who is responsible for it.
+- **Acquisition PC**: operating system and version, whether it can be updated, and whether you may install software on it.
+- **Vendor software**: where it saves data, and whether the output folder can be changed.
+- **Output**: file formats, typical file sizes, number of files per session.
+- **Data rate**: GB per measurement and per week. Peak values matter for network sizing.
+
+</Step>
+<Step>
+
+### Check the network
+
+- Is the acquisition PC on the institutional network, in a separate VLAN, or offline?
+- Is outbound HTTPS allowed? This is needed for push clients such as the DAREG Lab Client.
+- Can a central server reach a shared folder (SMB or SFTP) on the PC? This is needed for pull-based ingestion such as DDRapp.
+- What is the link speed? Moving 1 TB over 1 Gbit/s takes about 2.5 hours at best.
+
+</Step>
+<Step>
+
+### Decide on the data organisation
+
+- How do you group data: by project, grant, research group, user or sample?
+- What is a **dataset** in your lab (one sample? one study?) and what is an **experiment** (one run)?
+- Who owns the data, and who may see or edit them?
+
+</Step>
+<Step>
+
+### Define the metadata
+
+- Which fields are **mandatory** for every measurement (sample ID, operator, method, conditions)?
+- Which technical metadata can be **read automatically** from instrument files?
+- Are there community standards to follow (for example REMBI for bioimaging, PIDInst for instruments)?
+
+Start small: a short template that people actually fill in beats a perfect one that nobody uses.
+
+</Step>
+<Step>
+
+### Choose storage and retention
+
+- Expected total volume per year and growth.
+- How long raw data must be kept, and what happens after publication.
+- Requirements for backup, replication, or sensitive data (personal or clinical data need special handling).
+
+</Step>
+<Step>
+
+### Pick a solution and pilot it
+
+Use [Choosing a solution](/docs/overview/choosing-a-solution), then run a **pilot with one instrument** and a few friendly users for several weeks before rolling out further.
+
+</Step>
+<Step>
+
+### Train people and document the workflow
+
+Operators need a one-page procedure at the instrument: how to start and stop an experiment, and what to do when the transfer fails. Each solution's *For users* section is a good starting point.
+
+</Step>
+</Steps>
+
+## Roles involved
+
+| Role | Responsibilities |
+|---|---|
+| Principal investigator / project lead | Owns the data, decides on access and publication |
+| Facility or laboratory manager | Registers instruments, maintains metadata templates, onboards users |
+| Instrument operator | Runs measurements, starts and stops experiments, checks transfers |
+| Data steward | Reviews metadata quality, supports publication |
+| IT / network administrator | Network rules, acquisition PC accounts, firewall, deployment |
+| Service administrator | Operates DAREG, DDRapp or Onedata components |

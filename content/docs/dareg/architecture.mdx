@@ -1,0 +1,73 @@
+---
+title: Architecture
+description: DAREG components and how data and metadata flow from the instrument to Onedata.
+---
+
+DAREG consists of three components developed by Masaryk University, plus Onedata as the external storage layer.
+
+```mermaid
+flowchart TB
+    subgraph LAB["Laboratory"]
+        INS["Scientific instrument"] --> PC["Instrument PC<br/>DAREG Lab Client"]
+    end
+    subgraph K8S["DAREG service, Kubernetes"]
+        WEB["DAREG Web<br/>Next.js"] --> API["DAREG API<br/>Django REST"]
+        API --> DB[("PostgreSQL<br/>registry")]
+    end
+    subgraph OD["Onedata, e-INFRA CZ"]
+        OZ["Onezone"] --- OP["Oneprovider(s)"]
+        OP --- ST[("Storage")]
+    end
+    USER["Researcher<br/>browser"] --> WEB
+    PC -->|"experiments, status<br/>device token"| API
+    PC -->|"file upload<br/>temporary token"| OP
+    API -->|"spaces, folders, shares,<br/>tokens via REST"| OZ
+    API --> OP
+```
+
+| Component | Role | Technology | Repository |
+|---|---|---|---|
+| **DAREG API** | Data model (facilities, collections, datasets, experiments, templates), permissions, Onedata integration, DOI registration, workflow jobs | Python, Django, Django REST Framework, PostgreSQL | [sb-ncbr/dareg-api](https://github.com/sb-ncbr/dareg-api) |
+| **DAREG Web** | Browser interface for researchers, facility staff and administrators: browse, annotate, search, share, manage templates | Next.js, React, JSON Forms | [sb-ncbr/dareg-ui](https://github.com/sb-ncbr/dareg-ui) |
+| **DAREG Lab Client** | Desktop app at the instrument PC: experiment control, folder monitoring, upload to Onedata | Tauri (Rust) + React; Windows, macOS, Linux | [sb-ncbr/dareg-lab](https://github.com/sb-ncbr/dareg-lab) |
+| **Onedata** | Storage, synchronisation, sharing and access to data, operated by e-INFRA CZ | Onezone, Oneprovider | [onedata.org](https://onedata.org) |
+
+![Component diagram: scientific instrument, DAREG Lab Client, DAREG and Onedata](/img/dareg/architecture.png)
+
+## Data flow of one measurement
+
+```mermaid
+sequenceDiagram
+    actor Op as Operator
+    participant LC as Lab Client
+    participant API as DAREG API
+    participant OD as Onedata
+    Op->>LC: Open reservation / dataset
+    LC->>API: Find or create dataset
+    API->>OD: Create dataset folder and share
+    Op->>LC: Add experiment: name, data folder, note
+    LC->>API: Create experiment
+    API->>OD: Create experiment folder
+    Op->>LC: Start
+    LC->>API: Request upload token
+    API->>OD: Issue temporary token, restricted to the dataset path
+    API-->>LC: Token, provider URL, target folder
+    loop Every few seconds while running
+        LC->>LC: Detect new or changed files
+        LC->>OD: Upload files in chunks
+    end
+    Op->>LC: Stop
+    LC->>OD: Upload remaining files
+    LC->>API: Experiment status: success
+```
+
+## Security model
+
+- **Users** log in to DAREG Web with OpenID Connect (institutional or e-INFRA CZ identity). The web app calls the API with the user's access token.
+- **Instruments** authenticate to the API with a **device token** tied to a dedicated instrument account. That account can only edit data of its facility.
+- **Uploads** use a **temporary Onedata token** issued per experiment. It is valid for a few hours and restricted to the dataset's folder, so a compromised instrument PC cannot read or modify other data in the space.
+- **Facility credentials** for Onedata are stored in the DAREG API and never leave the server.
+
+## Where DAREG ends and Onedata begins
+
+DAREG keeps the **registry**: who measured what, with which metadata. Onedata keeps the **files**. Each dataset in DAREG points to its folder, share and Onedata dataset. Users can therefore always reach their data directly through Onedata as well, with the Web portal or with Oneclient on an HPC cluster. See [Onedata for users](/docs/onedata/users/get-started).

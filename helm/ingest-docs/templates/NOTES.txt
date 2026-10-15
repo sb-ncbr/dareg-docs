@@ -1,0 +1,12 @@
+Documentation site: https://{{ .Values.host }}{{ include "ingest-docs.probePath" . }}
+{{- if eq .Values.mode "git" }}
+
+Mode "git": the pod clones {{ if .Values.content.repositorySecret }}(URL from Secret {{ .Values.content.repositorySecret }}){{ else }}{{ .Values.content.repository }}{{ end }} @ {{ .Values.content.revision }}
+and builds the site before it becomes Ready. This takes a few minutes; the previous pod keeps
+serving until then. Follow the build with:
+
+  kubectl -n {{ .Release.Namespace }} logs -f deploy/{{ include "ingest-docs.fullname" . }}
+{{- else }}
+
+Mode "image": serving the prebuilt image {{ .Values.image.repository }}:{{ include "ingest-docs.imageTag" . }}
+{{- end }}

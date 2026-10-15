@@ -1,0 +1,10 @@
+.git
+.gitignore
+.dockerignore
+Dockerfile
+Makefile
+README.md
+helm
+.next
+node_modules
+.claude

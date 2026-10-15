@@ -1,0 +1,69 @@
+---
+title: Configuration
+description: Environment variables, tenants, S3 and Airflow configuration, authentication and integrations of DDRapp.
+---
+
+Configuration has two layers:
+
+- **Environment variables** in `deploy/.env`, for instance-wide settings and secrets.
+- **Database records** managed in the admin UI, for per-tenant S3 and Airflow configuration. These are stored encrypted with AES-256-GCM.
+
+The complete variable list is in the upstream `docs/configuration-reference.md`.
+
+## Key environment variables
+
+| Variable | Description |
+|---|---|
+| `APP_VERSION` | Image tag to deploy |
+| `APP_PORT` | Port exposed by the application container |
+| `DDR_PUBLIC_URL` | **Required.** Public base URL, also used in PIDInst landing pages |
+| `DDR_ENCRYPTION_KEY` | **Required.** Base64 AES-256 key encrypting stored S3 and Airflow credentials. Generate once (`openssl rand -base64 32`) and back it up: losing it makes stored credentials unreadable |
+| `APP_API_KEY`, `APP_API_SECRET` | Credentials for service-to-service calls, for example from Airflow |
+| `CORS_ALLOWED_ORIGINS` | Optional allowed origins |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | e-INFRA CZ AAI client |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database |
+| `STACK_VERSION`, `ELASTIC_PASSWORD`, `ELASTICSEARCH_PASSWORD` | Elastic stack version and passwords |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_ADMIN_EMAIL` | Email notifications |
+| `S3_CDN_BUCKET_NAME` | Public bucket for instrument images |
+| `S3_INSTRUMENT_DATA_BUCKET_NAME` | Private bucket for instrument logbooks |
+| `S3_ENDPOINT_URL`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_TENANT_ID`, `S3_SERVICE_IDENTITY` | Default S3 credentials, used for the trial tenant |
+| `CRIS_RESOURCE_URL` | CRIS endpoint for loading projects (optional) |
+| `REPOSITORY_BASE_URL` | NRP / InvenioRDM base URL for publishing (optional) |
+| `DDR_PROVISIONING_*` | Optional user provisioning from Perun |
+
+## Tenants and departments
+
+After the first login of an instance administrator:
+
+1. Create **tenants** for your institutes or faculties, and **departments** within them.
+2. Assign **tenant admins**, who then manage users, instruments and settings of their tenant.
+
+## S3 storage per tenant
+
+1. Admin UI → **S3 config**: create a record with endpoint URL, access key, secret key, and for CESNET S3 the VO group UUID and service identity ID.
+2. Admin UI → **Tenants → Edit → S3 Config**: assign it to the tenant.
+3. Optionally enable **bucket versioning** and a retention window for non-current versions on the S3 config.
+
+Buckets are created per resource, named `<internal number>-<activity>-<acronym>` (lowercase letters, digits and hyphens, following S3 bucket naming rules).
+
+## Airflow per tenant
+
+1. Deploy an **Airflow 3.x** instance with the DDRflow DAGs.
+2. Admin UI → **Airflow config**: create a record with the base URL **including `/api/v2`** and a token holding `base64("username:password")` of an Airflow service account. DDRapp exchanges it for a JWT automatically.
+3. Admin UI → **Tenants → Edit → Airflow Config**: assign it to the tenant.
+
+On every tenant save, DDRapp pushes the tenant's S3 credentials to Airflow as the `s3_provider` connection. The tenant overview shows the sync status. Instruments with automatic collection cannot be created in a tenant without an Airflow configuration.
+
+## Authentication and users
+
+- Users log in with **e-INFRA CZ AAI** (OIDC) and are created on first login.
+- With **Perun provisioning** enabled, accounts and roles are synchronised from a Perun export file. Set `DDR_PROVISIONING_EXCLUSIVE_USER_CREATION=true` to reject users who are not provisioned.
+- Service calls, for example from Airflow, use the API key pair.
+
+## Integrations
+
+| Integration | Configure |
+|---|---|
+| CRIS | `CRIS_RESOURCE_URL`; resources are then loaded by internal number |
+| NRP (InvenioRDM) | `REPOSITORY_BASE_URL`; users add their personal NRP token in DDRapp |
+| Email | `SMTP_*` |

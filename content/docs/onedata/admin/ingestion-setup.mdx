@@ -1,0 +1,72 @@
+---
+title: Setting up a space for instrument ingestion
+description: How a lab or facility administrator prepares Onedata spaces, groups and tokens for automated ingestion.
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+
+This page is for the person responsible for a lab's data in Onedata, typically a facility manager or the lab's IT contact. It describes a setup that keeps instrument data organised, access-controlled and safe from misconfigured instrument PCs.
+
+<Steps>
+<Step>
+
+### Request a space
+
+[Request a space](/docs/onedata/users/request-space) from e-INFRA CZ, sized for at least one year of raw data. Use one space per lab or facility, or per large project, rather than one per person. Mention in the request that the space is for automated instrument ingestion, and roughly how much data per week you expect.
+
+</Step>
+<Step>
+
+### Create a group for the lab
+
+In the Onedata web interface, create a **group**, for example `lab-xyz`, add the lab members and add the group to the space. Managing access through groups means people joining or leaving the lab need one change, not many.
+
+Keep the **space owner and administrators** to a small number of people. Regular members need only read and write data privileges.
+
+</Step>
+<Step>
+
+### Define the folder layout
+
+Create the top-level folders before connecting instruments, for example:
+
+```text
+raw/<instrument>/        written only by the instrument tokens
+processed/               written by people and pipelines
+shared/                  data prepared for collaborators
+```
+
+</Step>
+<Step>
+
+### Create one token per instrument
+
+For each instrument, create a **named access token**, restricted with caveats to its own `raw/<instrument>/` folder, the interface it uses, and ideally the instrument PC's IP address. See [Tokens](/docs/onedata/admin/tokens) for examples. Install the token on the PC in a file readable only by the ingestion account.
+
+</Step>
+<Step>
+
+### Connect the instruments
+
+Use one of the [ingestion patterns](/docs/onedata/users/automated-ingestion): Oneclient mount with sync, REST upload, or [storage import](/docs/onedata/admin/storage-import) if instruments already write to network storage.
+
+</Step>
+<Step>
+
+### Plan data placement and lifecycle
+
+- If you process data on an HPC cluster or in the cloud, ask whether the space can also be supported by a provider close to that compute, and replicate data there when needed.
+- Decide when raw data are moved, archived or deleted, and who approves it.
+- Use Onedata **datasets** and **archives** to freeze data that underpin a publication.
+
+</Step>
+</Steps>
+
+## Checklist
+
+- [ ] Space requested and sized
+- [ ] Lab group created and added to the space
+- [ ] Folder layout created
+- [ ] One restricted token per instrument, stored securely, with an owner and expiry date recorded
+- [ ] Ingestion tested end-to-end with a sample measurement
+- [ ] Procedure documented for operators: where to save data, how to check upload

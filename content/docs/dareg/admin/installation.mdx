@@ -1,0 +1,111 @@
+---
+title: Installation
+description: Deploy the DAREG API, PostgreSQL and DAREG Web, locally with Docker Compose or on Kubernetes.
+---
+
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+
+DAREG is deployed as two containers, **DAREG API** (Django) and **DAREG Web** (Next.js), plus a **PostgreSQL** database. The Lab Client is a desktop app distributed to instrument PCs; see [Instruments and Lab Client](/docs/dareg/admin/instruments).
+
+## Requirements
+
+| Item | Notes |
+|---|---|
+| Container runtime | Docker / Docker Compose for local and test setups, Kubernetes for production |
+| PostgreSQL 15+ | With the `pg_trgm` extension available (used by full-text similarity search) |
+| OIDC client | Registration at your identity provider (institutional IdP or e-INFRA CZ AAI). One confidential client for the API, one public client for the web UI. |
+| Onedata | A Onezone account with access to the spaces DAREG will manage, and an access token. See [Configuration](/docs/dareg/admin/configuration#connect-onedata). |
+| DataCite account | Optional, only for DOI registration |
+
+## Source code and branches
+
+| Component | Repository | Notes |
+|---|---|---|
+| API | [sb-ncbr/dareg-api](https://github.com/sb-ncbr/dareg-api) | `.env.example` with all variables on the `main-development` branch |
+| Web | [sb-ncbr/dareg-ui](https://github.com/sb-ncbr/dareg-ui) | The current Next.js interface is on the `main-development` branch |
+| Lab Client | [sb-ncbr/dareg-lab](https://github.com/sb-ncbr/dareg-lab) | Installers attached to GitHub releases |
+
+## Deploy the API
+
+<Tabs items={['Docker Compose', 'Kubernetes']}>
+<Tab value="Docker Compose">
+
+```bash
+git clone -b main-development https://github.com/sb-ncbr/dareg-api.git
+cd dareg-api
+cp .env.example .env
+```
+
+Edit `.env`. For the bundled database, set `DB_HOST=postgres` and use the same password as `POSTGRES_PASSWORD` in `docker-compose.yml`. See the [variable reference](/docs/dareg/admin/configuration#api-environment-variables). Then build and start:
+
+```bash
+docker compose up -d --build
+docker compose logs -f dareg
+```
+
+The API listens on `http://localhost:8083`. The compose file also starts **Adminer** for database inspection on port `8084`.
+
+</Tab>
+<Tab value="Kubernetes">
+
+The reference deployment runs on the [CERIT-SC Kubernetes platform](https://docs.cerit.io) with:
+
+- PostgreSQL managed by the **CloudNativePG** operator (`manifests/database/`),
+- the API `Deployment` with configuration from a `Secret` (`manifests/server/`),
+- the web `Deployment` and its `Ingress` (`manifests/web/`).
+
+The manifests in the repository are templates rendered with `envsubst` in GitLab CI. Adapt them to your cluster:
+
+1. Build and push the API image from the repository `Dockerfile`.
+2. Create a `Secret` with the [API environment variables](/docs/dareg/admin/configuration#api-environment-variables). Set `PRODUCTION=true` to serve with Gunicorn on port `8080`.
+3. Create a `Service` for the API pods (port 8080) and expose it, for example under `/api` on the web hostname or on a separate API hostname.
+4. Comply with the platform's security context and resource-limit requirements; see the [CERIT-SC documentation](https://docs.cerit.io).
+
+</Tab>
+</Tabs>
+
+## Initialise the database
+
+Run once after the first start, and run `migrate` again after each upgrade:
+
+```bash
+docker compose exec postgres psql -U postgres -d dareg -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
+docker compose exec dareg python3 manage.py migrate
+docker compose exec dareg python3 manage.py createsuperuser
+```
+
+On Kubernetes, run the same `manage.py` commands with `kubectl exec` in an API pod, and the `CREATE EXTENSION` statement as the database owner. With CloudNativePG you can add it to `postInitApplicationSQL`.
+
+The Django administration is available at `/admin/` on the API host. Log in with the superuser to create facilities, instruments and device tokens.
+
+## Deploy the web interface
+
+```bash
+git clone -b main-development https://github.com/sb-ncbr/dareg-ui.git
+cd dareg-ui
+docker build --build-arg NEXT_PUBLIC_API_URL=https://dareg.example.org/api -t dareg-web .
+```
+
+Most settings are applied at container start: placeholders in the built application are replaced from environment variables. Run the image with at least:
+
+```bash
+docker run -p 5000:5000 \
+  -e PORT=5000 \
+  -e AUTH_SECRET="$(openssl rand -base64 32)" \
+  -e AUTH_TRUST_HOST=true \
+  -e NEXTAUTH_URL=https://dareg.example.org \
+  -e APP_BASE_URL=https://dareg.example.org \
+  -e APP_BASE_API_URL=https://dareg.example.org/api/v1/ \
+  -e APP_BASE_ONEZONE_URL=https://onedata.e-infra.cz/ \
+  -e NEXT_PUBLIC_AUTH_OIDC_ISSUER=https://login.e-infra.cz/oidc/ \
+  -e NEXT_PUBLIC_AUTH_OIDC_CLIENT_ID=<public-client-id> \
+  dareg-web
+```
+
+The full list is in [Configuration](/docs/dareg/admin/configuration#web-environment-variables).
+
+## Verify
+
+- `https://<api-host>/api/schema/swagger-ui/` shows the API documentation.
+- Logging in to the web UI creates your user. Grant it rights via a facility in Django admin, then create a first collection.
+- Continue with [Configuration](/docs/dareg/admin/configuration) and [Instruments and Lab Client](/docs/dareg/admin/instruments).

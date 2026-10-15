@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, Arial, Helvetica, sans-serif">
+  <title id="t">CEITEC dataset workflow</title>
+  <desc id="d">Data flow from a scientific instrument through the console PC, where user-specified and technical metadata are added, to central storage of raw data. Central storage supports sharing and collaboration and exchanges processed data and computed metadata with processing services (pseudonymization, licensed software, metadata annotation, HPC and workflows). Final data and metadata are transferred to repositories and published, for example with a DOI. Systems involved: laboratory notebooks and web interfaces; data management systems Onedata and iRODS; repositories Invenio, CLARIN DSpace and ARL.</desc>
+
+  <defs>
+    <!-- EOSC CZ palette (eosc.cz): teal #008691, pink #EB5D81, navy #000070, lavender #EBEBFC / #E0E0FB -->
+    <marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#008691"/>
+    </marker>
+    <marker id="aP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#EB5D81"/>
+    </marker>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000070" flood-opacity="0.10"/>
+    </filter>
+    <style>
+      .h1 { font-size: 30px; font-weight: 700; fill: #000070; }
+      .sub { font-size: 15px; fill: #4a4a6a; }
+      .phase { font-size: 16px; font-weight: 700; fill: #000070; }
+      .num { font-size: 14px; font-weight: 700; fill: #fff; }
+      .lbl { font-size: 15px; font-weight: 700; fill: #000070; }
+      .sm { font-size: 13px; fill: #4a4a6a; }
+      .cap { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; fill: #008691; }
+      .chip { font-size: 13px; font-weight: 600; fill: #000070; }
+      .card { fill: #fff; stroke: #E0E0FB; stroke-width: 1.5; }
+      .dash { fill: #fff; stroke: #008691; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .ic { fill: none; stroke: #000070; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .icT { fill: none; stroke: #008691; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .data { fill: none; stroke: #008691; stroke-width: 3; marker-end: url(#aT); }
+      .data2 { fill: none; stroke: #008691; stroke-width: 3; marker-start: url(#aT); marker-end: url(#aT); }
+      .meta { fill: none; stroke: #EB5D81; stroke-width: 3; marker-end: url(#aP); }
+      .meta2 { fill: none; stroke: #EB5D81; stroke-width: 3; marker-start: url(#aP); marker-end: url(#aP); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="680" fill="#fff"/>
+
+  <!-- Title -->
+  <text x="40" y="58" class="h1">Typical Dataset Lifecycle</text>
+  <text x="40" y="86" class="sub">From the instrument to publication: data, metadata and the systems involved</text>
+  <rect x="1060" y="40" width="100" height="6" rx="3" fill="#008691"/>
+  <rect x="1060" y="52" width="60" height="6" rx="3" fill="#EB5D81"/>
+
+  <!-- Phase bands -->
+  <rect x="30" y="110" width="360" height="490" rx="18" fill="#EBEBFC"/>
+  <rect x="410" y="110" width="420" height="490" rx="18" fill="#EBEBFC"/>
+  <rect x="850" y="110" width="320" height="490" rx="18" fill="#EBEBFC"/>
+
+  <circle cx="62" cy="140" r="14" fill="#008691"/><text x="62" y="145" class="num" text-anchor="middle">1</text>
+  <text x="86" y="146" class="phase">Acquire and describe</text>
+  <circle cx="442" cy="140" r="14" fill="#008691"/><text x="442" y="145" class="num" text-anchor="middle">2</text>
+  <text x="466" y="146" class="phase">Store, share and process</text>
+  <circle cx="882" cy="140" r="14" fill="#008691"/><text x="882" y="145" class="num" text-anchor="middle">3</text>
+  <text x="906" y="146" class="phase">Publish</text>
+
+  <!-- ============ 1. ACQUIRE AND DESCRIBE ============ -->
+  <text x="50" y="190" class="sm">Data are measured and described at the source.</text>
+
+  <!-- Instrument -->
+  <rect x="50" y="240" width="140" height="140" rx="14" class="card" filter="url(#sh)"/>
+  <g transform="translate(96 262)">
+    <rect x="2" y="42" width="40" height="5" rx="2.5" class="ic"/>
+    <path d="M30 42 C42 36 42 20 31 15" class="ic"/>
+    <path d="M10 2 L22 24" class="ic" stroke-width="7"/>
+    <path d="M8 1 L12 -1" class="ic"/>
+    <path d="M14 33 L32 33" class="icT"/>
+    <path d="M22 26 L22 33" class="ic"/>
+  </g>
+  <text x="120" y="350" class="lbl" text-anchor="middle">Instrument</text>
+
+  <path d="M192 310 L224 310" class="data"/>
+
+  <!-- Console PC -->
+  <rect x="230" y="240" width="140" height="140" rx="14" class="card" filter="url(#sh)"/>
+  <g transform="translate(272 264)">
+    <rect x="0" y="4" width="34" height="24" rx="3" class="ic"/>
+    <path d="M17 28 L17 35 M10 36 L24 36" class="ic"/>
+    <rect x="40" y="2" width="14" height="36" rx="3" class="ic"/>
+    <circle cx="47" cy="30" r="2" fill="#008691"/>
+    <path d="M44 9 L50 9 M44 14 L50 14" class="icT"/>
+  </g>
+  <text x="300" y="350" class="lbl" text-anchor="middle">Console PC</text>
+
+  <!-- Metadata sources feed the console PC -->
+  <path d="M125 424 L125 404 Q125 398 131 398 L249 398 Q255 398 255 392 L255 386" class="meta"/>
+  <path d="M310 424 L310 386" class="meta"/>
+
+  <rect x="50" y="424" width="150" height="84" rx="12" class="card" filter="url(#sh)"/>
+  <g transform="translate(111 429)">
+    <circle cx="14" cy="8" r="6" class="ic"/>
+    <path d="M3 26 C3 16 25 16 25 26" class="ic"/>
+  </g>
+  <text x="125" y="474" class="lbl" font-size="14" text-anchor="middle">User-specified</text>
+  <text x="125" y="491" class="lbl" font-size="14" text-anchor="middle">metadata</text>
+
+  <rect x="220" y="424" width="150" height="84" rx="12" class="card" filter="url(#sh)"/>
+  <g transform="translate(282 428)">
+    <path d="M26 15 A11 11 0 1 1 20 5.5" class="ic"/>
+    <path d="M15 1.5 L21 5.5 L16 11" class="ic"/>
+    <circle cx="15" cy="15" r="3" fill="#EB5D81"/>
+  </g>
+  <text x="295" y="470" class="lbl" font-size="14" text-anchor="middle">Technical</text>
+  <text x="295" y="486" class="lbl" font-size="14" text-anchor="middle">metadata</text>
+  <text x="295" y="501" class="sm" font-size="11" text-anchor="middle">from the instrument</text>
+
+  <!-- ============ 2. STORE, SHARE AND PROCESS ============ -->
+  <path d="M372 310 L504 310" class="data"/>
+
+  <!-- Sharing & collaboration -->
+  <rect x="530" y="164" width="180" height="50" rx="12" class="dash"/>
+  <g transform="translate(546 172)">
+    <circle cx="9" cy="8" r="5" class="ic"/>
+    <circle cx="23" cy="8" r="5" class="ic"/>
+    <path d="M1 32 C1 20 17 20 17 32 M15 32 C15 20 31 20 31 32" class="ic"/>
+  </g>
+  <text x="588" y="185" class="lbl" font-size="14">Sharing &amp;</text>
+  <text x="588" y="203" class="lbl" font-size="14">collaboration</text>
+  <path d="M620 220 L620 254" class="data2"/>
+
+  <!-- Central storage -->
+  <rect x="510" y="260" width="220" height="100" rx="14" class="card" filter="url(#sh)" stroke="#008691" stroke-width="2"/>
+  <g transform="translate(528 276)">
+    <ellipse cx="22" cy="8" rx="20" ry="7" class="icT"/>
+    <path d="M2 8 L2 52 M42 8 L42 52" class="icT"/>
+    <path d="M2 23 A20 7 0 0 0 42 23 M2 38 A20 7 0 0 0 42 38 M2 52 A20 7 0 0 0 42 52" class="icT"/>
+  </g>
+  <text x="586" y="296" class="lbl">Central storage</text>
+  <rect x="586" y="308" width="100" height="26" rx="13" fill="#EB5D81"/>
+  <text x="636" y="326" class="num" font-size="13" text-anchor="middle">RAW DATA</text>
+
+  <!-- Exchange with processing -->
+  <path d="M560 366 L560 394" class="data2"/>
+  <text x="550" y="385" class="sm" font-size="12" text-anchor="end">Processed data</text>
+  <path d="M680 366 L680 394" class="meta2"/>
+  <text x="692" y="385" class="sm" font-size="12" fill="#B83A5E">Computed metadata</text>
+
+  <rect x="430" y="400" width="380" height="104" rx="12" class="dash"/>
+  <g transform="translate(446 414)">
+    <circle cx="6" cy="6" r="5" class="ic"/>
+    <path d="M12 6 L22 6" class="icT"/>
+    <path d="M28 0 L34 6 L28 12 L22 6 Z" class="ic"/>
+    <path d="M28 13 L28 22" class="icT"/>
+    <rect x="23" y="23" width="10" height="10" class="ic"/>
+    <path d="M22 28 L12 28" class="icT"/>
+    <circle cx="6" cy="28" r="5" class="ic"/>
+  </g>
+  <text x="492" y="424" class="chip">Pseudonymization</text>
+  <text x="492" y="446" class="chip">Licensed software</text>
+  <text x="492" y="468" class="chip">Compute metadata</text>
+  <text x="492" y="486" class="chip">annotations</text>
+  <path d="M652 414 L652 490" stroke="#E0E0FB" stroke-width="1.5"/>
+  <g transform="translate(668 414)">
+    <rect x="0" y="0" width="34" height="24" rx="3" class="ic"/>
+    <path d="M6 7 L28 7 M6 12 L28 12 M6 17 L20 17" class="icT"/>
+    <path d="M8 30 L26 30" class="ic"/>
+  </g>
+  <text x="712" y="430" class="chip">HPC,</text>
+  <text x="712" y="450" class="chip">workflows</text>
+
+  <!-- ============ 3. PUBLISH ============ -->
+  <path d="M736 310 L874 310" class="data2"/>
+
+  <rect x="880" y="240" width="260" height="140" rx="14" class="card" filter="url(#sh)"/>
+  <g transform="translate(900 260)">
+    <path d="M10 10 L20 10 L24 14 L44 14 L44 40 L10 40 Z" class="ic" fill="#EBEBFC"/>
+    <path d="M4 16 L14 16 L18 20 L38 20 L38 46 L4 46 Z" class="ic" fill="#fff"/>
+    <path d="M10 30 L32 30 M10 37 L26 37" class="icT"/>
+  </g>
+  <text x="962" y="280" class="lbl">Transfer to</text>
+  <text x="962" y="300" class="lbl">repositories</text>
+  <rect x="900" y="324" width="104" height="26" rx="13" fill="#000070"/>
+  <text x="952" y="342" class="num" font-size="13" text-anchor="middle">FINAL DATA</text>
+  <text x="1014" y="342" class="sm">and metadata</text>
+
+  <path d="M1010 384 L1010 420" class="meta"/>
+
+  <rect x="910" y="424" width="200" height="84" rx="12" class="card" filter="url(#sh)"/>
+  <circle cx="952" cy="466" r="22" fill="#EB5D81"/>
+  <text x="952" y="471" class="num" font-size="13" text-anchor="middle">DOI</text>
+  <text x="986" y="461" class="lbl">Publish</text>
+  <text x="986" y="481" class="sm">e.g. with a DOI</text>
+
+  <!-- ============ SYSTEMS ROW ============ -->
+  <rect x="44" y="520" width="332" height="66" rx="12" fill="#fff"/>
+  <text x="60" y="541" class="cap">LABORATORY TOOLS</text>
+  <rect x="60" y="550" width="172" height="26" rx="13" fill="#E0E0FB"/><text x="146" y="568" class="chip" text-anchor="middle">Laboratory notebooks</text>
+  <rect x="240" y="550" width="122" height="26" rx="13" fill="#E0E0FB"/><text x="301" y="568" class="chip" text-anchor="middle">Web interfaces</text>
+
+  <rect x="424" y="520" width="392" height="66" rx="12" fill="#fff"/>
+  <text x="440" y="541" class="cap">DATA MANAGEMENT SYSTEMS</text>
+  <rect x="440" y="550" width="96" height="26" rx="13" fill="#008691"/><text x="488" y="568" class="chip" fill="#fff" text-anchor="middle">Onedata</text>
+  <rect x="544" y="550" width="76" height="26" rx="13" fill="#E0E0FB"/><text x="582" y="568" class="chip" text-anchor="middle">iRODS</text>
+
+  <rect x="864" y="520" width="292" height="66" rx="12" fill="#fff"/>
+  <text x="880" y="541" class="cap">REPOSITORIES</text>
+  <rect x="880" y="550" width="76" height="26" rx="13" fill="#E0E0FB"/><text x="918" y="568" class="chip" text-anchor="middle">Invenio</text>
+  <rect x="962" y="550" width="124" height="26" rx="13" fill="#E0E0FB"/><text x="1024" y="568" class="chip" text-anchor="middle">CLARIN DSpace</text>
+  <rect x="1092" y="550" width="52" height="26" rx="13" fill="#E0E0FB"/><text x="1118" y="568" class="chip" text-anchor="middle">ARL</text>
+
+  <!-- ============ LEGEND ============ -->
+  <path d="M40 638 L80 638" class="data"/>
+  <text x="92" y="643" class="sm">data</text>
+  <path d="M150 638 L190 638" class="meta"/>
+  <text x="202" y="643" class="sm">metadata</text>
+  <rect x="290" y="628" width="40" height="20" rx="5" class="dash"/>
+  <text x="340" y="643" class="sm">supporting services</text>
+</svg>

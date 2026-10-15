@@ -1,0 +1,12 @@
+{
+  "title": "DAREG",
+  "description": "Dataset registry with automated instrument upload (CEITEC MU)",
+  "icon": "Microscope",
+  "root": true,
+  "pages": [
+    "index",
+    "architecture",
+    "users",
+    "admin"
+  ]
+}
